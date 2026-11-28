@@ -44,4 +44,18 @@ public class AuthController {
                     .body(Map.of("error", "Authentication error: " + e.getMessage()));
         }
     }
+
+    @DeleteMapping("/delete/{username}")
+    public ResponseEntity<?> quickDelete(@PathVariable String username) {
+        try {
+            userService.deleteUserByUsername(username);
+            return ResponseEntity.ok(Map.of(
+                    "status", "SUCCESS",
+                    "message", "User @" + username + " deleted successfully",
+                    "username", username
+            ));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
+        }
+    }
 }

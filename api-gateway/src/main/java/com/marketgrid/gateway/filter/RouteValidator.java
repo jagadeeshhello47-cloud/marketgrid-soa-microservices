@@ -13,6 +13,7 @@ public class RouteValidator {
     public static final List<String> OPEN_API_ENDPOINTS = List.of(
             "/api/auth/register",
             "/api/auth/login",
+            "/api/auth/delete",
             "/eureka",
             "/actuator"
     );

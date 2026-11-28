@@ -510,6 +510,167 @@
 					"response": []
 				}
 			]
+		},
+		{
+			"name": "6. User Management (Add 5 Users & Delete Commands)",
+			"item": [
+				{
+					"name": "1. Add User: Venkat (Customer)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"venkat\",\n  \"email\": \"venkat@marketgrid.com\",\n  \"password\": \"venkat123\",\n  \"role\": \"ROLE_CUSTOMER\",\n  \"fullName\": \"Venkat Customer\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "register"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2. Add User: Mani (Vendor - Mani Smart Gadgets)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"mani\",\n  \"email\": \"mani@smartgadgets.com\",\n  \"password\": \"mani123\",\n  \"role\": \"ROLE_VENDOR\",\n  \"fullName\": \"Mani Smart Gadgets\",\n  \"tenantId\": \"TENANT_MANI\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "register"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3. Add User: Pavan (Customer)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"pavan_user\",\n  \"email\": \"pavan.user@marketgrid.com\",\n  \"password\": \"pavan123\",\n  \"role\": \"ROLE_CUSTOMER\",\n  \"fullName\": \"Chandra Sai Pavan\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "register"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "4. Add User: Rohan (Vendor - Rohan Electronics)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"rohan_vendor\",\n  \"email\": \"rohan.vendor@marketgrid.com\",\n  \"password\": \"rohan123\",\n  \"role\": \"ROLE_VENDOR\",\n  \"fullName\": \"Rohanraj Electronics\",\n  \"tenantId\": \"TENANT_ROHAN\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "register"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "5. Add User: Suresh (Customer)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"suresh_shopper\",\n  \"email\": \"suresh.shopper@marketgrid.com\",\n  \"password\": \"suresh123\",\n  \"role\": \"ROLE_CUSTOMER\",\n  \"fullName\": \"Suresh Shopper\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "register"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6. Get All Users (Check Created Users & IDs)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{admin_token}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/users",
+							"host": ["{{baseUrl}}"],
+							"path": ["users"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "7. Quick Delete User by Username (No Token Required)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/auth/delete/suresh_shopper",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "delete", "suresh_shopper"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "8. Delete User by ID (Admin Secured)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{admin_token}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/users/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["users", ":id"],
+							"variable": [
+								{ "key": "id", "value": "5", "description": "ID of user to delete" }
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "9. Delete User by Username (Admin Secured)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{admin_token}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/users/by-username/rohan_vendor",
+							"host": ["{{baseUrl}}"],
+							"path": ["users", "by-username", "rohan_vendor"]
+						}
+					},
+					"response": []
+				}
+			]
 		}
 	],
 	"variable": [
