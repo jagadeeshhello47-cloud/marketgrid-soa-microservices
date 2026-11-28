@@ -1352,12 +1352,25 @@
         async function handleRegisterSubmit(e) {
             e.preventDefault();
             const role = document.getElementById("regRole").value;
-            const username = document.getElementById("regUsername").value;
-            const fullName = document.getElementById("regFullName").value;
-            const email = document.getElementById("regEmail").value;
-            const password = document.getElementById("regPassword").value;
-            const businessName = document.getElementById("regBusinessName").value;
-            const tenantId = document.getElementById("regTenantId").value;
+            const username = (document.getElementById("regUsername").value || "").trim();
+            const fullName = (document.getElementById("regFullName").value || "").trim();
+            const email = (document.getElementById("regEmail").value || "").trim();
+            const password = document.getElementById("regPassword").value || "";
+            const businessName = (document.getElementById("regBusinessName").value || "").trim();
+            const tenantId = (document.getElementById("regTenantId").value || "").trim();
+
+            if (username.length < 2) {
+                showNotification("Username must be at least 2 characters long", false);
+                return;
+            }
+            if (!email || !email.includes("@")) {
+                showNotification("Please enter a valid email address", false);
+                return;
+            }
+            if (password.length < 6) {
+                showNotification("Password must be at least 6 characters long", false);
+                return;
+            }
 
             const payload = {
                 username,
@@ -1369,13 +1382,26 @@
                 tenantId: (role === "ROLE_VENDOR" && tenantId) ? tenantId : null
             };
 
+            const submitBtn = document.querySelector("#authFormRegister button[type='submit']");
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Creating Account...`;
+            }
+
             try {
                 const res = await apiFetch("/auth/register", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(payload)
                 });
-                const data = await res.json();
+
+                let data = {};
+                try {
+                    data = await res.json();
+                } catch(parseErr) {
+                    data = { error: res.statusText || ("Server response error: " + res.status) };
+                }
+
                 if (res.ok) {
                     if (role === "ROLE_VENDOR") {
                         const finalTenant = tenantId || ("TENANT_" + (businessName || username).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10));
@@ -1395,10 +1421,15 @@
                     showNotification("Account registered successfully! Logging in...");
                     await authenticateUser(username, password);
                 } else {
-                    showNotification(data.error || "Registration failed", false);
+                    showNotification(data.error || "Registration failed. Please check inputs.", false);
                 }
             } catch (err) {
                 showNotification("Registration failed: " + err.message, false);
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = `<i class="fa-solid fa-user-plus me-1"></i> Create Account & Auto-Login`;
+                }
             }
         }
 
