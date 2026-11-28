@@ -76,6 +76,40 @@ public class ProductService {
         return getAllActiveProducts();
     }
 
+    public ProductResponse updateProduct(Long id, CreateProductRequest request, String tenantId) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Product not found with id: " + id));
+
+        if (tenantId != null && !tenantId.isBlank() && !tenantId.equalsIgnoreCase("PLATFORM_ADMIN")) {
+            if (product.getTenantId() != null && !product.getTenantId().equalsIgnoreCase(tenantId.trim())) {
+                throw new IllegalArgumentException("Unauthorized: Cannot modify product belonging to tenant: " + product.getTenantId());
+            }
+        }
+
+        if (request.getName() != null && !request.getName().isBlank()) product.setName(request.getName());
+        if (request.getDescription() != null) product.setDescription(request.getDescription());
+        if (request.getPrice() != null) product.setPrice(request.getPrice());
+        if (request.getStockQuantity() != null) product.setStockQuantity(request.getStockQuantity());
+        if (request.getCategory() != null) product.setCategory(request.getCategory());
+        if (request.getSku() != null) product.setSku(request.getSku());
+
+        Product saved = productRepository.save(product);
+        return mapToResponse(saved);
+    }
+
+    public void deleteProduct(Long id, String tenantId) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Product not found with id: " + id));
+
+        if (tenantId != null && !tenantId.isBlank() && !tenantId.equalsIgnoreCase("PLATFORM_ADMIN")) {
+            if (product.getTenantId() != null && !product.getTenantId().equalsIgnoreCase(tenantId.trim())) {
+                throw new IllegalArgumentException("Unauthorized: Cannot delete product belonging to tenant: " + product.getTenantId());
+            }
+        }
+
+        productRepository.delete(product);
+    }
+
     @Transactional
     public ReservationResponse reserveAndDeductStock(ReserveStockRequest request) {
         List<ReservedProductDetail> reservedDetails = new ArrayList<>();

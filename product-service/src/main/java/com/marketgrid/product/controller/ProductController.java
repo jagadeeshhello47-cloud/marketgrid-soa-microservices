@@ -7,6 +7,7 @@ import com.marketgrid.product.dto.ReservationResponse;
 import com.marketgrid.product.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,6 +22,9 @@ public class ProductController {
     @Autowired
     private ProductService productService;
 
+    @Value("${server.port:8083}")
+    private String serverPort;
+
     @PostMapping
     public ResponseEntity<?> createProduct(
             @Valid @RequestBody CreateProductRequest request,
@@ -29,12 +33,15 @@ public class ProductController {
 
         if (tenantId == null || tenantId.isBlank()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .header("X-Service-Instance-Port", serverPort)
                     .body(Map.of("error", "Tenant ID missing. Only authorized vendors can list products."));
         }
 
         try {
             ProductResponse response = productService.createProduct(request, tenantId);
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .header("X-Service-Instance-Port", serverPort)
+                    .body(response);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
@@ -44,10 +51,15 @@ public class ProductController {
     public ResponseEntity<List<ProductResponse>> getAllProducts(
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String query) {
+        List<ProductResponse> products;
         if (category != null || query != null) {
-            return ResponseEntity.ok(productService.searchProducts(category, query));
+            products = productService.searchProducts(category, query);
+        } else {
+            products = productService.getAllActiveProducts();
         }
-        return ResponseEntity.ok(productService.getAllActiveProducts());
+        return ResponseEntity.ok()
+                .header("X-Service-Instance-Port", serverPort)
+                .body(products);
     }
 
     @GetMapping("/vendor")
@@ -59,15 +71,59 @@ public class ProductController {
                     .body(Map.of("error", "Tenant ID missing. Must be authenticated as a Vendor."));
         }
 
-        return ResponseEntity.ok(productService.getProductsByVendor(tenantId));
+        return ResponseEntity.ok()
+                .header("X-Service-Instance-Port", serverPort)
+                .body(productService.getProductsByVendor(tenantId));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<?> getProductById(@PathVariable Long id) {
         try {
-            return ResponseEntity.ok(productService.getProductById(id));
+            return ResponseEntity.ok()
+                    .header("X-Service-Instance-Port", serverPort)
+                    .body(productService.getProductById(id));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
+        }
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updateProduct(
+            @PathVariable Long id,
+            @RequestBody CreateProductRequest request,
+            @RequestHeader(value = "X-Tenant-Id", required = false) String tenantId,
+            @RequestHeader(value = "X-User-Role", required = false) String role) {
+        try {
+            ProductResponse response = productService.updateProduct(id, request, tenantId);
+            return ResponseEntity.ok()
+                    .header("X-Service-Instance-Port", serverPort)
+                    .body(response);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .header("X-Service-Instance-Port", serverPort)
+                    .body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteProduct(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-Tenant-Id", required = false) String tenantId,
+            @RequestHeader(value = "X-User-Role", required = false) String role) {
+        try {
+            productService.deleteProduct(id, tenantId);
+            return ResponseEntity.ok()
+                    .header("X-Service-Instance-Port", serverPort)
+                    .body(Map.of(
+                            "status", "SUCCESS",
+                            "message", "Product with ID " + id + " deleted successfully",
+                            "deletedId", id,
+                            "servedByPort", serverPort
+                    ));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .header("X-Service-Instance-Port", serverPort)
+                    .body(Map.of("error", e.getMessage()));
         }
     }
 
@@ -75,7 +131,9 @@ public class ProductController {
     public ResponseEntity<?> reserveStock(@Valid @RequestBody ReserveStockRequest request) {
         try {
             ReservationResponse response = productService.reserveAndDeductStock(request);
-            return ResponseEntity.ok(response);
+            return ResponseEntity.ok()
+                    .header("X-Service-Instance-Port", serverPort)
+                    .body(response);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
