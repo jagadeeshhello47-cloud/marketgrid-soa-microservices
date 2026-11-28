@@ -1558,10 +1558,30 @@
         const PHOTO_PRESETS = {
             laptop: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=500&auto=format&fit=crop&q=60",
             headphones: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&auto=format&fit=crop&q=60",
-            phone: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500&auto=format&fit=crop&q=60",
+            earbuds: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=500&auto=format&fit=crop&q=60",
+            keyboard: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=500&auto=format&fit=crop&q=60",
+            mouse: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=500&auto=format&fit=crop&q=60",
+            monitor: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=500&auto=format&fit=crop&q=60",
+            ssd: "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=500&auto=format&fit=crop&q=60",
+            speaker: "https://images.unsplash.com/photo-1545454675-3531b543be5d?w=500&auto=format&fit=crop&q=60",
+            soundbar: "https://images.unsplash.com/photo-1545454675-3531b543be5d?w=500&auto=format&fit=crop&q=60",
             watch: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&auto=format&fit=crop&q=60",
             camera: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=500&auto=format&fit=crop&q=60",
-            sneakers: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&auto=format&fit=crop&q=60"
+            webcam: "https://images.unsplash.com/photo-1587826080692-f439cd0b70da?w=500&auto=format&fit=crop&q=60",
+            mic: "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=500&auto=format&fit=crop&q=60",
+            drone: "https://images.unsplash.com/photo-1507582020474-9a35b7d455d9?w=500&auto=format&fit=crop&q=60",
+            charger: "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=500&auto=format&fit=crop&q=60",
+            powerbank: "https://images.unsplash.com/photo-1609592424109-dd9892f1b177?w=500&auto=format&fit=crop&q=60",
+            light: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=500&auto=format&fit=crop&q=60",
+            turntable: "https://images.unsplash.com/photo-1539185441755-769473a23570?w=500&auto=format&fit=crop&q=60",
+            chair: "https://images.unsplash.com/photo-1580481077195-c9f9a2e6e22c?w=500&auto=format&fit=crop&q=60",
+            router: "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=500&auto=format&fit=crop&q=60",
+            dock: "https://images.unsplash.com/photo-1622737133809-d95047b9e673?w=500&auto=format&fit=crop&q=60",
+            cable: "https://images.unsplash.com/photo-1558611848-73f7eb4001a1?w=500&auto=format&fit=crop&q=60",
+            stylus: "https://images.unsplash.com/photo-1585336261026-7f5ed6942125?w=500&auto=format&fit=crop&q=60",
+            security: "https://images.unsplash.com/photo-1557597774-9d273605dfa9?w=500&auto=format&fit=crop&q=60",
+            purifier: "https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=500&auto=format&fit=crop&q=60",
+            tracker: "https://images.unsplash.com/photo-1614036417651-efe5912149d8?w=500&auto=format&fit=crop&q=60"
         };
 
         function setProductPresetPhoto(type) {
@@ -1622,25 +1642,88 @@
 
             // Smart fallback based on category or product name
             const str = ((p.name || "") + " " + (p.category || "")).toLowerCase();
-            if (str.includes("laptop") || str.includes("macbook") || str.includes("dell") || str.includes("thinkpad")) {
+            if (str.includes("earbud") || str.includes("earphone") || str.includes("airbeat") || str.includes("soundbud")) {
+                return PHOTO_PRESETS.earbuds;
+            }
+            if (str.includes("headphone") || str.includes("headset") || str.includes("over-ear") || str.includes("dac") || str.includes("audio interface")) {
+                return PHOTO_PRESETS.headphones;
+            }
+            if (str.includes("turntable") || str.includes("vinyl") || str.includes("retroacoustic")) {
+                return PHOTO_PRESETS.turntable;
+            }
+            if (str.includes("soundbar") || str.includes("cinema") || str.includes("theater")) {
+                return PHOTO_PRESETS.soundbar;
+            }
+            if (str.includes("speaker") || str.includes("pulsebox") || str.includes("megablast") || str.includes("pocketmini")) {
+                return PHOTO_PRESETS.speaker;
+            }
+            if (str.includes("mic") || str.includes("microphone") || str.includes("broadcaster") || str.includes("voicepro") || str.includes("boom")) {
+                return PHOTO_PRESETS.mic;
+            }
+            if (str.includes("laptop") || str.includes("macbook") || str.includes("probook") || str.includes("zenbook") || str.includes("stealthbook") || str.includes("stand") || str.includes("riser")) {
                 return PHOTO_PRESETS.laptop;
             }
-            if (str.includes("headphone") || str.includes("audio") || str.includes("sound") || str.includes("earphone") || str.includes("airpod") || str.includes("apex")) {
-                return PHOTO_PRESETS.headphones;
+            if (str.includes("keyboard") || str.includes("mechstrike")) {
+                return PHOTO_PRESETS.keyboard;
+            }
+            if (str.includes("mouse") || str.includes("hyperglide") || str.includes("precision") || str.includes("clicker") || str.includes("presenter")) {
+                return PHOTO_PRESETS.mouse;
+            }
+            if (str.includes("monitor") || str.includes("display") || str.includes("screen") || str.includes("visionview") || str.includes("ultrawide")) {
+                return PHOTO_PRESETS.monitor;
+            }
+            if (str.includes("ssd") || str.includes("storage") || str.includes("nvme") || str.includes("turbodrive") || str.includes("pocketfast") || str.includes("drive")) {
+                return PHOTO_PRESETS.ssd;
+            }
+            if (str.includes("dock") || str.includes("hub") || str.includes("thunderbolt")) {
+                return PHOTO_PRESETS.dock;
+            }
+            if (str.includes("webcam") || str.includes("ultrastream")) {
+                return PHOTO_PRESETS.webcam;
+            }
+            if (str.includes("drone") || str.includes("skyhover") || str.includes("fly")) {
+                return PHOTO_PRESETS.drone;
+            }
+            if (str.includes("security") || str.includes("guardcam") || str.includes("cctv")) {
+                return PHOTO_PRESETS.security;
+            }
+            if (str.includes("camera") || str.includes("lens") || str.includes("actionx") || str.includes("sports camera")) {
+                return PHOTO_PRESETS.camera;
+            }
+            if (str.includes("smartwatch") || str.includes("watch") || str.includes("chronosteel") || str.includes("fitness") || str.includes("band") || str.includes("apexfit")) {
+                return PHOTO_PRESETS.watch;
+            }
+            if (str.includes("purifier") || str.includes("smartclean") || str.includes("air")) {
+                return PHOTO_PRESETS.purifier;
+            }
+            if (str.includes("stylus") || str.includes("notepro") || str.includes("pen") || str.includes("pencil")) {
+                return PHOTO_PRESETS.stylus;
+            }
+            if (str.includes("tracker") || str.includes("tracksmart") || str.includes("luggage tag") || str.includes("airtag")) {
+                return PHOTO_PRESETS.tracker;
+            }
+            if (str.includes("router") || str.includes("wifi") || str.includes("wi-fi") || str.includes("networking") || str.includes("triband")) {
+                return PHOTO_PRESETS.router;
+            }
+            if (str.includes("chair") || str.includes("ergorest") || str.includes("furniture") || str.includes("seat")) {
+                return PHOTO_PRESETS.chair;
+            }
+            if (str.includes("cable") || str.includes("cord") || str.includes("aux") || str.includes("cableorganize")) {
+                return PHOTO_PRESETS.cable;
+            }
+            if (str.includes("light") || str.includes("lamp") || str.includes("beam") || str.includes("glowflow") || str.includes("aurasmart") || str.includes("led")) {
+                return PHOTO_PRESETS.light;
+            }
+            if (str.includes("charger") || str.includes("powervolt") || str.includes("magcharge") || str.includes("gan") || str.includes("mount") || str.includes("drivemount")) {
+                return PHOTO_PRESETS.charger;
+            }
+            if (str.includes("power") || str.includes("powertank") || str.includes("pocketcharge") || str.includes("battery") || str.includes("power bank")) {
+                return PHOTO_PRESETS.powerbank;
             }
             if (str.includes("phone") || str.includes("mobile") || str.includes("iphone") || str.includes("samsung")) {
                 return PHOTO_PRESETS.phone;
             }
-            if (str.includes("watch") || str.includes("smartwatch") || str.includes("band")) {
-                return PHOTO_PRESETS.watch;
-            }
-            if (str.includes("camera") || str.includes("lens") || str.includes("dslr")) {
-                return PHOTO_PRESETS.camera;
-            }
-            if (str.includes("shoe") || str.includes("sneaker") || str.includes("boot") || str.includes("nike")) {
-                return PHOTO_PRESETS.sneakers;
-            }
-            return null;
+            return PHOTO_PRESETS.laptop;
         }
 
         function renderProductCards(products) {
@@ -1804,8 +1887,19 @@
 
         function getIconForCategory(cat) {
             cat = (cat || "").toLowerCase();
-            if (cat.includes("audio") || cat.includes("sound") || cat.includes("headphone")) return "fa-solid fa-headphones";
+            if (cat.includes("audio") || cat.includes("sound") || cat.includes("headphone") || cat.includes("earbud") || cat.includes("mic") || cat.includes("turntable")) return "fa-solid fa-headphones";
             if (cat.includes("laptop") || cat.includes("pc") || cat.includes("computer")) return "fa-solid fa-laptop";
+            if (cat.includes("display") || cat.includes("monitor") || cat.includes("screen")) return "fa-solid fa-desktop";
+            if (cat.includes("keyboard")) return "fa-solid fa-keyboard";
+            if (cat.includes("storage") || cat.includes("ssd") || cat.includes("drive")) return "fa-solid fa-hard-drive";
+            if (cat.includes("wearable") || cat.includes("watch") || cat.includes("fitness")) return "fa-solid fa-clock";
+            if (cat.includes("camera") || cat.includes("webcam")) return "fa-solid fa-camera";
+            if (cat.includes("drone")) return "fa-solid fa-helicopter";
+            if (cat.includes("charger") || cat.includes("power") || cat.includes("battery")) return "fa-solid fa-bolt";
+            if (cat.includes("smart home") || cat.includes("light") || cat.includes("lamp") || cat.includes("purifier") || cat.includes("security")) return "fa-solid fa-lightbulb";
+            if (cat.includes("networking") || cat.includes("router") || cat.includes("wifi")) return "fa-solid fa-wifi";
+            if (cat.includes("furniture") || cat.includes("chair")) return "fa-solid fa-chair";
+            if (cat.includes("cable") || cat.includes("wire")) return "fa-solid fa-link";
             if (cat.includes("phone") || cat.includes("mobile")) return "fa-solid fa-mobile-screen";
             return "fa-solid fa-box";
         }
