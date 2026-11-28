@@ -1,0 +1,25 @@
+# Maven build target directories (JARs and compiled classes)
+target/
+**/target/
+*.jar
+*.war
+
+# Compiled class files
+*.class
+
+# Log files
+*.log
+
+# Eclipse project files
+.project
+.classpath
+.settings/
+.metadata/
+
+# IntelliJ
+.idea/
+*.iml
+
+# Node
+node_modules/
+npm-debug.log

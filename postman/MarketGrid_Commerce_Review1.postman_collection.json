@@ -1,0 +1,530 @@
+{
+	"info": {
+		"_postman_id": "771e8bf4-9543-4a11-b851-f7e91d846312",
+		"name": "MarketGrid Commerce - PS010 (Review 1)",
+		"description": "Comprehensive Postman test collection for 24SDCS03R Project Review 1: Multi-Tenant E-Commerce Marketplace & Vendor Management System. Supports Port 3000 Web Gateway, Port 8080 Spring Cloud Gateway, and Direct Microservice Ports.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "0. Eureka Service Registry",
+			"item": [
+				{
+					"name": "Check Eureka Dashboard",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{eurekaUrl}}",
+							"host": ["{{eurekaUrl}}"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "1. Authentication & Users",
+			"item": [
+				{
+					"name": "Platform Admin: Login (admin / jagadeesh)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if(jsonData.token) {",
+									"    pm.collectionVariables.set('admin_token', jsonData.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"admin\",\n  \"password\": \"jagadeesh\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "login"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Register Vendor 1 (TechNova)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"technova_admin\",\n  \"email\": \"admin@technova.com\",\n  \"password\": \"Vendor@123\",\n  \"role\": \"ROLE_VENDOR\",\n  \"fullName\": \"TechNova Innovations\",\n  \"tenantId\": \"TENANT_TECH\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "register"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Register Vendor 2 (Apex Audio)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"apexaudio_admin\",\n  \"email\": \"admin@apexaudio.com\",\n  \"password\": \"Vendor@123\",\n  \"role\": \"ROLE_VENDOR\",\n  \"fullName\": \"Apex Audio & Gadgets\",\n  \"tenantId\": \"TENANT_APEX\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "register"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Register Customer (John Doe)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"johndoe\",\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"Customer@123\",\n  \"role\": \"ROLE_CUSTOMER\",\n  \"fullName\": \"John Doe\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "register"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login as Vendor 1 (Get JWT)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if(jsonData.token) {",
+									"    pm.collectionVariables.set('vendor1_token', jsonData.token);",
+									"    pm.collectionVariables.set('vendor1_tenant', jsonData.tenantId);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"technova_admin\",\n  \"password\": \"Vendor@123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "login"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login as Vendor 2 (Get JWT)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if(jsonData.token) {",
+									"    pm.collectionVariables.set('vendor2_token', jsonData.token);",
+									"    pm.collectionVariables.set('vendor2_tenant', jsonData.tenantId);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"apexaudio_admin\",\n  \"password\": \"Vendor@123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "login"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login as Customer (Get JWT)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if(jsonData.token) {",
+									"    pm.collectionVariables.set('customer_token', jsonData.token);",
+									"    pm.collectionVariables.set('customer_id', jsonData.userId);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"johndoe\",\n  \"password\": \"Customer@123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "login"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Vendor Management & Governance",
+			"item": [
+				{
+					"name": "Onboard Vendor 1 Profile",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{vendor1_token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"businessName\": \"TechNova Innovations Pvt Ltd\",\n  \"businessRegistrationNumber\": \"GSTIN36AAAAA0000A1Z5\",\n  \"contactEmail\": \"contact@technova.com\",\n  \"contactPhone\": \"+91-9876543210\",\n  \"address\": \"HITEC City, Hyderabad, India\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/vendors/onboard",
+							"host": ["{{baseUrl}}"],
+							"path": ["vendors", "onboard"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Vendor 1 Profile (Scoped by JWT)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{vendor1_token}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/vendors/my-profile",
+							"host": ["{{baseUrl}}"],
+							"path": ["vendors", "my-profile"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Admin: Get All Marketplace Vendors Directory",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{admin_token}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/vendors",
+							"host": ["{{baseUrl}}"],
+							"path": ["vendors"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Admin: Approve Vendor Status",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{admin_token}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/vendors/1/status?status=APPROVED",
+							"host": ["{{baseUrl}}"],
+							"path": ["vendors", "1", "status"],
+							"query": [
+								{ "key": "status", "value": "APPROVED" }
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3. Multi-Tenant Products",
+			"item": [
+				{
+					"name": "Vendor 1: Create Product (Laptop)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if(jsonData.id) {",
+									"    pm.collectionVariables.set('product1_id', jsonData.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{vendor1_token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"TechNova ProBook 16\",\n  \"description\": \"16-inch Core i9 Ultra Performance Laptop\",\n  \"price\": 1299.99,\n  \"stockQuantity\": 50,\n  \"category\": \"Electronics\",\n  \"sku\": \"TN-PB16-01\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/products",
+							"host": ["{{baseUrl}}"],
+							"path": ["products"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Vendor 2: Create Product (Headphones)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if(jsonData.id) {",
+									"    pm.collectionVariables.set('product2_id', jsonData.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{vendor2_token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Apex Wave Wireless ANC Headphones\",\n  \"description\": \"Active Noise Cancelling Bluetooth 5.4 Over-Ear Headphones\",\n  \"price\": 199.50,\n  \"stockQuantity\": 100,\n  \"category\": \"Audio\",\n  \"sku\": \"APX-WAVE-ANC\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/products",
+							"host": ["{{baseUrl}}"],
+							"path": ["products"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Public Storefront: Browse All Active Products",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/products",
+							"host": ["{{baseUrl}}"],
+							"path": ["products"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Vendor 1: View Isolated Catalog",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{vendor1_token}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/products/vendor",
+							"host": ["{{baseUrl}}"],
+							"path": ["products", "vendor"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "4. Multi-Vendor Order Processing",
+			"item": [
+				{
+					"name": "Customer: Place Multi-Vendor Order",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if(jsonData.id) {",
+									"    pm.collectionVariables.set('order_id', jsonData.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{customer_token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"shippingAddress\": \"Flat 402, Greenfield Heights, Bengaluru, Karnataka, 560100\",\n  \"items\": [\n    {\n      \"productId\": {{product1_id}},\n      \"quantity\": 1\n    },\n    {\n      \"productId\": {{product2_id}},\n      \"quantity\": 2\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/orders",
+							"host": ["{{baseUrl}}"],
+							"path": ["orders"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Customer: Get My Orders",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{customer_token}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/orders/my-orders",
+							"host": ["{{baseUrl}}"],
+							"path": ["orders", "my-orders"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Vendor 1: View Tenant-Isolated Sold Items",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{vendor1_token}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/orders/vendor-orders",
+							"host": ["{{baseUrl}}"],
+							"path": ["orders", "vendor-orders"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Vendor 2: View Tenant-Isolated Sold Items",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{vendor2_token}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/orders/vendor-orders",
+							"host": ["{{baseUrl}}"],
+							"path": ["orders", "vendor-orders"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "5. Edge Security Tests",
+			"item": [
+				{
+					"name": "Test: Unauthorized Access (No Token) -> Expect 401",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/orders/my-orders",
+							"host": ["{{baseUrl}}"],
+							"path": ["orders", "my-orders"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Test: Invalid JWT Token -> Expect 401",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer invalid.jwt.token" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/orders/my-orders",
+							"host": ["{{baseUrl}}"],
+							"path": ["orders", "my-orders"]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{ "key": "baseUrl", "value": "http://localhost:3000/api", "type": "string" },
+		{ "key": "gatewayUrl", "value": "http://localhost:8080/api", "type": "string" },
+		{ "key": "eurekaUrl", "value": "http://localhost:8761", "type": "string" },
+		{ "key": "admin_token", "value": "", "type": "string" },
+		{ "key": "vendor1_token", "value": "", "type": "string" },
+		{ "key": "vendor1_tenant", "value": "", "type": "string" },
+		{ "key": "vendor2_token", "value": "", "type": "string" },
+		{ "key": "vendor2_tenant", "value": "", "type": "string" },
+		{ "key": "customer_token", "value": "", "type": "string" },
+		{ "key": "customer_id", "value": "", "type": "string" },
+		{ "key": "product1_id", "value": "1", "type": "string" },
+		{ "key": "product2_id", "value": "2", "type": "string" },
+		{ "key": "order_id", "value": "", "type": "string" }
+	]
+}

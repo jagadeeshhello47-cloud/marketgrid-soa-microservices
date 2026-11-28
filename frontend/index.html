@@ -1,0 +1,2422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketGrid Commerce - Multi-Tenant SOA Platform</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary: #0ea5e9;
+            --dark: #0f172a;
+            --light-bg: #f8fafc;
+            --card-border: #e2e8f0;
+            --vendor-accent: #f59e0b;
+            --admin-accent: #ef4444;
+            --customer-accent: #10b981;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--light-bg);
+            color: #334155;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--primary) !important;
+        }
+
+        .role-badge {
+            font-weight: 700;
+            font-size: 0.75rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 9999px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .role-admin { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+        .role-vendor { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+        .role-customer { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+
+        .tenant-pill {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff;
+            font-weight: 600;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+        }
+
+        .nav-pills .nav-link {
+            color: #64748b;
+            font-weight: 600;
+            border-radius: 10px;
+            padding: 0.65rem 1.25rem;
+            transition: all 0.2s ease;
+        }
+
+        .nav-pills .nav-link:hover {
+            background-color: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .nav-pills .nav-link.active {
+            background-color: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
+        }
+
+        /* Product Card */
+        .product-card {
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            background: #fff;
+            transition: all 0.25s ease;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 16px 30px -10px rgba(0, 0, 0, 0.1);
+        }
+
+        .product-img-box {
+            height: 180px;
+            background: linear-gradient(135deg, #e0e7ff 0%, #ede9fe 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 3.5rem;
+            position: relative;
+        }
+
+        .category-tag {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #475569;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            backdrop-filter: blur(4px);
+        }
+
+        .stat-card {
+            border-radius: 14px;
+            padding: 1.35rem;
+            background: #fff;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+        }
+
+        .token-box {
+            font-family: 'Courier New', monospace;
+            font-size: 0.75rem;
+            background: #0f172a;
+            color: #38bdf8;
+            padding: 1rem;
+            border-radius: 10px;
+            word-break: break-all;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .login-hero {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            border-radius: 20px;
+            color: white;
+            padding: 3.5rem 2.5rem;
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 1090;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top py-3">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="#" onclick="navigateHome()">
+                <i class="fa-solid fa-cubes text-primary fs-3"></i>
+                <span>MarketGrid <span class="text-secondary">Commerce</span></span>
+                <span class="badge bg-indigo-subtle text-primary border border-primary-subtle rounded-pill ms-2" style="font-size: 0.7rem;">PS010 SOA Microservices</span>
+            </a>
+
+            <div class="d-flex align-items-center gap-2">
+                <!-- Country & Currency Selector -->
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-dark rounded-pill px-3 py-1 d-flex align-items-center gap-1 dropdown-toggle fw-semibold shadow-xs" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="currencyDropdownBtn">
+                        <span id="selectedCountryFlag">🇮🇳</span> <span id="selectedCurrencyText">India (₹ INR)</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-2" style="font-size: 0.85rem; min-width: 210px;">
+                        <li><h6 class="dropdown-header text-uppercase small fw-bold text-muted">Select Region & Currency</h6></li>
+                        <li><a class="dropdown-item rounded-3 active d-flex justify-content-between align-items-center py-2" id="curr-opt-INR" href="javascript:void(0)" onclick="setMarketCurrency('INR')"><span>🇮🇳 <strong>India</strong></span> <span class="badge bg-primary">₹ INR</span></a></li>
+                        <li><a class="dropdown-item rounded-3 d-flex justify-content-between align-items-center py-2" id="curr-opt-USD" href="javascript:void(0)" onclick="setMarketCurrency('USD')"><span>🇺🇸 <strong>United States</strong></span> <span class="badge bg-light text-dark">USD $</span></a></li>
+                        <li><a class="dropdown-item rounded-3 d-flex justify-content-between align-items-center py-2" id="curr-opt-EUR" href="javascript:void(0)" onclick="setMarketCurrency('EUR')"><span>🇪🇺 <strong>Europe</strong></span> <span class="badge bg-light text-dark">EUR €</span></a></li>
+                        <li><a class="dropdown-item rounded-3 d-flex justify-content-between align-items-center py-2" id="curr-opt-GBP" href="javascript:void(0)" onclick="setMarketCurrency('GBP')"><span>🇬🇧 <strong>United Kingdom</strong></span> <span class="badge bg-light text-dark">GBP £</span></a></li>
+                    </ul>
+                </div>
+
+                <span id="gatewayStatusBadge" class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-2">
+                    <i class="fa-solid fa-bolt me-1 text-primary"></i> Microservices (8081-8084)
+                </span>
+                <a href="http://localhost:8761" target="_blank" class="btn btn-outline-success btn-sm rounded-pill px-3">
+                    <i class="fa-solid fa-circle-dot me-1 text-success"></i> Eureka Registry
+                </a>
+
+                <!-- User Profile / Session Status -->
+                <div id="navUserArea" class="d-flex align-items-center gap-2">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container py-4 flex-grow-1">
+
+        <!-- ============================================================== -->
+        <!-- STATE 1: GUEST / LOGIN LANDING PAGE (Shown when NOT logged in) -->
+        <!-- ============================================================== -->
+        <div id="view-login" class="page-view">
+            <div class="row g-4 align-items-center mb-5">
+                <div class="col-lg-6">
+                    <div class="login-hero shadow-sm">
+                        <span class="badge bg-white text-primary fw-bold mb-3 px-3 py-2 rounded-pill">PS010 Marketplace</span>
+                        <h2 class="display-6 fw-bold mb-3">Enterprise Multi-Tenant E-Commerce Platform</h2>
+                        <p class="lead mb-4 text-white-75" style="font-size: 1rem; opacity: 0.9;">
+                            Zero-Trust JWT Edge Security • Eureka Dynamic Discovery • Spring Cloud Gateway • Multi-Vendor Cart Fulfillment.
+                        </p>
+                        <div class="d-flex gap-3">
+                            <div class="border border-white border-opacity-25 rounded-3 p-3 flex-fill text-center bg-white bg-opacity-10">
+                                <i class="fa-solid fa-building fs-3 mb-1"></i>
+                                <div class="small fw-bold">Vendor Isolation</div>
+                            </div>
+                            <div class="border border-white border-opacity-25 rounded-3 p-3 flex-fill text-center bg-white bg-opacity-10">
+                                <i class="fa-solid fa-cart-shopping fs-3 mb-1"></i>
+                                <div class="small fw-bold">Unified Cart</div>
+                            </div>
+                            <div class="border border-white border-opacity-25 rounded-3 p-3 flex-fill text-center bg-white bg-opacity-10">
+                                <i class="fa-solid fa-shield-halved fs-3 mb-1"></i>
+                                <div class="small fw-bold">Admin Governance</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card border shadow-sm rounded-4 p-4 bg-white">
+                        <ul class="nav nav-tabs nav-fill mb-4" id="loginTabs">
+                            <li class="nav-item">
+                                <button class="nav-link active fw-bold" onclick="toggleAuthForm('login')">
+                                    <i class="fa-solid fa-right-to-bracket me-1"></i> Sign In
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link fw-bold" onclick="toggleAuthForm('register')">
+                                    <i class="fa-solid fa-user-plus me-1"></i> Register Account
+                                </button>
+                            </li>
+                        </ul>
+
+                        <!-- Login Form -->
+                        <div id="authFormLogin">
+                            <form onsubmit="handleLoginSubmit(event)">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">Username</label>
+                                    <input type="text" id="inputUsername" class="form-control" required placeholder="Enter username">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">Password</label>
+                                    <input type="password" id="inputPassword" class="form-control" required placeholder="Enter password">
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                                    <i class="fa-solid fa-unlock-keyhole me-1"></i> Authenticate & Enter Portal
+                                </button>
+                            </form>
+
+                            <hr class="my-4">
+
+                            <h6 class="fw-bold small text-muted text-uppercase mb-2">⚡ 1-Click Fast Access Logins:</h6>
+                            <div class="d-grid gap-2">
+                                <button type="button" class="btn btn-outline-dark btn-sm text-start py-2 px-3 d-flex justify-content-between align-items-center rounded-3 shadow-xs" onclick="performFastLogin('admin', 'jagadeesh')">
+                                    <span><i class="fa-solid fa-crown text-warning me-2"></i><strong>Platform Admin</strong> (admin / jagadeesh)</span>
+                                    <span class="badge bg-danger">Full Control</span>
+                                </button>
+                                <button type="button" class="btn btn-outline-primary btn-sm text-start py-2 px-3 d-flex justify-content-between align-items-center rounded-3 shadow-xs" onclick="performFastLogin('technova_admin', 'Vendor@123')">
+                                    <span><i class="fa-solid fa-store text-primary me-2"></i><strong>Vendor 1: TechNova</strong> (technova_admin / Vendor@123)</span>
+                                    <span class="badge bg-primary">Tenant: TECH</span>
+                                </button>
+                                <button type="button" class="btn btn-outline-success btn-sm text-start py-2 px-3 d-flex justify-content-between align-items-center rounded-3 shadow-xs" onclick="performFastLogin('apexaudio_admin', 'Vendor@123')">
+                                    <span><i class="fa-solid fa-headphones text-success me-2"></i><strong>Vendor 2: Apex Audio</strong> (apexaudio_admin / Vendor@123)</span>
+                                    <span class="badge bg-success">Tenant: APEX</span>
+                                </button>
+                                <button type="button" class="btn btn-outline-warning btn-sm text-start py-2 px-3 d-flex justify-content-between align-items-center rounded-3 shadow-xs" onclick="performFastLogin('mani', 'mani123')">
+                                    <span><i class="fa-solid fa-mobile-screen text-warning me-2"></i><strong>Vendor 3: Mani Gadgets</strong> (mani / mani123)</span>
+                                    <span class="badge bg-warning text-dark">Tenant: MANI</span>
+                                </button>
+                                <button type="button" class="btn btn-outline-info btn-sm text-start py-2 px-3 d-flex justify-content-between align-items-center rounded-3 shadow-xs" onclick="performFastLogin('johndoe', 'Customer@123')">
+                                    <span><i class="fa-solid fa-cart-shopping text-info me-2"></i><strong>Customer 1: John Doe</strong> (johndoe / Customer@123)</span>
+                                    <span class="badge bg-info text-dark">Shopper</span>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm text-start py-2 px-3 d-flex justify-content-between align-items-center rounded-3 shadow-xs" onclick="performFastLogin('venkat', 'venkat123')">
+                                    <span><i class="fa-solid fa-user-check text-success me-2"></i><strong>Customer 2: Venkat</strong> (venkat / venkat123)</span>
+                                    <span class="badge bg-success">Shopper</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Registration Form -->
+                        <div id="authFormRegister" style="display: none;">
+                            <form onsubmit="handleRegisterSubmit(event)">
+                                <div class="mb-2">
+                                    <label class="form-label small fw-bold">Select Account Role</label>
+                                    <select id="regRole" class="form-select form-select-sm" onchange="toggleVendorRegFields(this.value)">
+                                        <option value="ROLE_CUSTOMER">Customer (Online Shopper)</option>
+                                        <option value="ROLE_VENDOR">Independent Vendor (Seller)</option>
+                                    </select>
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col">
+                                        <label class="form-label small fw-bold">Username</label>
+                                        <input type="text" id="regUsername" class="form-control form-control-sm" required placeholder="username">
+                                    </div>
+                                    <div class="col">
+                                        <label class="form-label small fw-bold">Full Name</label>
+                                        <input type="text" id="regFullName" class="form-control form-control-sm" required placeholder="Your Name">
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-bold">Email Address</label>
+                                    <input type="email" id="regEmail" class="form-control form-control-sm" required placeholder="name@domain.com">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-bold">Password</label>
+                                    <input type="password" id="regPassword" class="form-control form-control-sm" required placeholder="Minimum 6 characters">
+                                </div>
+
+                                <div id="vendorExtraFields" class="p-3 bg-light rounded-3 mb-3 border" style="display: none;">
+                                    <h6 class="small fw-bold text-primary mb-2"><i class="fa-solid fa-store me-1"></i>Vendor Business Specification</h6>
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-semibold">Business Name</label>
+                                        <input type="text" id="regBusinessName" class="form-control form-control-sm" placeholder="e.g. Apex Audio Labs">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-semibold">Custom Tenant ID (Optional)</label>
+                                        <input type="text" id="regTenantId" class="form-control form-control-sm" placeholder="e.g. TENANT_APEX">
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-success w-100 py-2 fw-semibold">
+                                    <i class="fa-solid fa-user-check me-1"></i> Create Account & Auto-Login
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- STATE 2: AUTHENTICATED PORTAL (Dynamic based on Role) -->
+        <!-- ============================================================== -->
+        <div id="view-dashboard" class="page-view" style="display: none;">
+            
+            <!-- Dynamic Navigation Pills based on Role -->
+            <ul class="nav nav-pills justify-content-center mb-4 gap-2" id="roleSpecificNav">
+                <!-- Injected based on whether role is VENDOR, CUSTOMER, or ADMIN -->
+            </ul>
+
+            <!-- ============================================================== -->
+            <!-- 👤 CUSTOMER SECTIONS -->
+            <!-- ============================================================== -->
+            
+            <!-- SECTION C1: Search & Shop Storefront -->
+            <div id="section-customer-storefront" class="portal-section" style="display: none;">
+                <div class="card border-0 bg-white p-4 rounded-4 shadow-sm mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <div>
+                            <h4 class="fw-bold mb-1"><i class="fa-solid fa-store text-primary me-2"></i>Marketplace Storefront</h4>
+                            <p class="text-muted small mb-0">Browse real-time products across all independent registered vendors in one unified catalog.</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <input type="text" id="searchBox" class="form-control form-control-sm" placeholder="Search laptops, audio, etc..." onkeyup="filterMarketProducts()" style="min-width: 250px;">
+                            <button class="btn btn-outline-primary btn-sm" onclick="fetchMarketProducts()"><i class="fa-solid fa-rotate-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Products Grid -->
+                <div id="storefrontGrid" class="row g-4">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- SECTION C2: Customer Cart & Checkout -->
+            <div id="section-customer-cart" class="portal-section" style="display: none;">
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="card border rounded-4 shadow-sm">
+                            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                                <h5 class="fw-bold mb-0"><i class="fa-solid fa-cart-shopping text-primary me-2"></i>Multi-Vendor Shopping Cart</h5>
+                                <button class="btn btn-sm btn-outline-danger" onclick="clearCart()"><i class="fa-solid fa-trash me-1"></i> Clear Cart</button>
+                            </div>
+                            <div class="card-body p-0">
+                                <div id="cartItemsContainer">
+                                    <!-- Populated dynamically via JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="card border rounded-4 shadow-sm">
+                            <div class="card-header bg-white py-3 border-bottom">
+                                <h6 class="fw-bold mb-0">Order Summary</h6>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted">Total Items</span>
+                                    <strong id="cartItemCount">0</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-3">
+                                    <span class="text-muted">Total Amount</span>
+                                    <h4 class="fw-bold text-primary mb-0" id="cartTotalSum">$0.00</h4>
+                                </div>
+                                <hr>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">Shipping Delivery Address</label>
+                                    <textarea id="cartShippingAddress" class="form-control form-control-sm" rows="3">Flat 402, Greenfield Heights, Outer Ring Road, Bengaluru, Karnataka, 560100</textarea>
+                                </div>
+                                <button id="btnExecuteOrder" class="btn btn-primary w-100 py-2 fw-semibold rounded-pill" onclick="executeCustomerOrder()">
+                                    <i class="fa-solid fa-credit-card me-1"></i> Place Multi-Vendor Order
+                                </button>
+                                <small class="text-muted text-center d-block mt-2" style="font-size: 0.75rem;">
+                                    Atomically deducts stock across each vendor's inventory via OpenFeign.
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION C3: Customer Orders & Tracking -->
+            <div id="section-customer-orders" class="portal-section" style="display: none;">
+                <div class="card border rounded-4 shadow-sm">
+                    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0"><i class="fa-solid fa-box-open text-primary me-2"></i>My Orders & Tracking</h5>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="fetchCustomerOrdersList()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Date & Time</th>
+                                        <th>Multi-Vendor Items</th>
+                                        <th>Total Paid</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customerOrdersTbody">
+                                    <tr><td colspan="5" class="text-center py-4 text-muted">No orders found.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- ============================================================== -->
+            <!-- 🏢 VENDOR SECTIONS (Strictly Scoped by Tenant ID) -->
+            <!-- ============================================================== -->
+
+            <!-- SECTION V1: Vendor Products -->
+            <div id="section-vendor-products" class="portal-section" style="display: none;">
+                <div class="card border-0 bg-warning bg-opacity-10 text-dark p-4 rounded-4 mb-4 border border-warning">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <span class="badge bg-warning text-dark fw-bold mb-2">Vendor Portal</span>
+                            <h3 class="fw-bold mb-1" id="vTitleBusinessName">Loading...</h3>
+                            <p class="mb-0 text-muted small">
+                                Tenant ID: <strong class="text-dark" id="vTitleTenantId">--</strong> | Logged-in Seller: <span id="vTitleEmail">--</span>
+                            </p>
+                        </div>
+                        <button class="btn btn-dark fw-semibold" data-bs-toggle="modal" data-bs-target="#newProductModal">
+                            <i class="fa-solid fa-plus me-1"></i> Add New Product
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Products Table -->
+                <div class="card border rounded-4 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                        <h6 class="fw-bold mb-0"><i class="fa-solid fa-boxes-stacked text-warning me-2"></i>My Tenant Catalog (Isolated)</h6>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="fetchVendorCatalog()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Product Name</th>
+                                        <th>SKU</th>
+                                        <th>Category</th>
+                                        <th>Price</th>
+                                        <th>Stock Quantity</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="vendorCatalogTbody">
+                                    <tr><td colspan="6" class="text-center py-4 text-muted">Loading your tenant catalog...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION V2: Vendor Orders Received -->
+            <div id="section-vendor-orders" class="portal-section" style="display: none;">
+                <div class="card border rounded-4 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                        <h6 class="fw-bold mb-0"><i class="fa-solid fa-truck-ramp-box text-success me-2"></i>Orders Received for My Items</h6>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="fetchVendorOrdersData()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Order #</th>
+                                        <th>Customer</th>
+                                        <th>Item Sold</th>
+                                        <th>Quantity</th>
+                                        <th>Subtotal</th>
+                                        <th>Order Status</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="vendorOrdersTbody">
+                                    <tr><td colspan="7" class="text-center py-4 text-muted">No orders received yet.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION V3: Vendor Customer Details (Buyers) -->
+            <div id="section-vendor-customers" class="portal-section" style="display: none;">
+                <div class="card border rounded-4 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="fw-bold mb-0"><i class="fa-solid fa-users text-primary me-2"></i>My Customers (Buyer Insights)</h6>
+                            <small class="text-muted">Customers who purchased products specifically from your store.</small>
+                        </div>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="fetchVendorCustomersData()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Customer ID</th>
+                                        <th>Buyer Username</th>
+                                        <th>Shipping Destination Address</th>
+                                        <th>Items Ordered</th>
+                                        <th>Total Spent at My Store</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="vendorCustomersTbody">
+                                    <tr><td colspan="5" class="text-center py-4 text-muted">No customer data yet. Place a customer order to see buyer records!</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- ============================================================== -->
+            <!-- 👑 ADMIN SECTIONS (Governance, Oversight & Tokens) -->
+            <!-- ============================================================== -->
+
+            <!-- SECTION A1: Admin Vendor Governance -->
+            <div id="section-admin-governance" class="portal-section" style="display: none;">
+                <div class="card border-0 bg-dark text-white p-4 rounded-4 shadow-sm mb-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <span class="badge bg-danger mb-2 fw-bold"><i class="fa-solid fa-crown text-warning me-1"></i>Master Admin</span>
+                            <h3 class="fw-bold mb-1">Platform Governance & Vendor Verification</h3>
+                            <p class="mb-0 text-white-50 small">
+                                Full authority over all tenants, vendor approvals, product moderation, and security auditing.
+                            </p>
+                        </div>
+                        <button class="btn btn-outline-light btn-sm" onclick="fetchAdminVendorsDirectory()">
+                            <i class="fa-solid fa-rotate-right me-1"></i> Refresh Vendors
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Admin Metrics -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="stat-card border-start border-primary border-4">
+                            <span class="text-muted small">Total Registered Sellers</span>
+                            <h3 class="fw-bold text-dark mb-0" id="statTotalVendors">0</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card border-start border-success border-4">
+                            <span class="text-muted small">Active Approved Sellers</span>
+                            <h3 class="fw-bold text-success mb-0" id="statApprovedVendors">0</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card border-start border-warning border-4">
+                            <span class="text-muted small">Pending / Suspended</span>
+                            <h3 class="fw-bold text-warning mb-0" id="statPendingVendors">0</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card border-start border-info border-4">
+                            <span class="text-muted small">Registered Customers</span>
+                            <h3 class="fw-bold text-info mb-0" id="statTotalCustomers">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Vendors Table -->
+                <div class="card border rounded-4 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <h6 class="fw-bold mb-0"><i class="fa-solid fa-list-check text-primary me-2"></i>Vendor Directory & Approval Controls</h6>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-primary btn-sm rounded-pill px-3" onclick="fetchAdminVendorsDirectory()">
+                                <i class="fa-solid fa-rotate-right me-1"></i> Refresh
+                            </button>
+                            <button class="btn btn-outline-success btn-sm rounded-pill px-3" onclick="seedSampleVendors()">
+                                <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Seed Demo Vendors
+                            </button>
+                            <button class="btn btn-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#adminOnboardModal">
+                                <i class="fa-solid fa-plus me-1"></i> Onboard Vendor
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Business Name</th>
+                                        <th>Tenant Scope</th>
+                                        <th>GSTIN / Registration</th>
+                                        <th>Email Contact</th>
+                                        <th>Status</th>
+                                        <th class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminVendorsTbody">
+                                    <tr><td colspan="7" class="text-center py-4 text-muted">Loading vendor records...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Customers Table -->
+                <div class="card border rounded-4 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <h6 class="fw-bold mb-0"><i class="fa-solid fa-users text-primary me-2"></i>Registered Customer & Shopper Directory</h6>
+                            <small class="text-muted">Verified marketplace customers with active shopping & checkout authority</small>
+                        </div>
+                        <button class="btn btn-outline-primary btn-sm rounded-pill px-3" onclick="fetchAdminCustomersDirectory()">
+                            <i class="fa-solid fa-rotate-right me-1"></i> Refresh Customers
+                        </button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Customer ID</th>
+                                        <th>Full Name</th>
+                                        <th>Username</th>
+                                        <th>Email Contact</th>
+                                        <th>Authority / Role</th>
+                                        <th>Account Status</th>
+                                        <th>Shipping Destination Address</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminCustomersTbody">
+                                    <tr><td colspan="7" class="text-center py-4 text-muted">Loading customer records...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION A2: Admin Security & Tokens (ONLY ADMIN CAN SEE THIS!) -->
+            <div id="section-admin-tokens" class="portal-section" style="display: none;">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="card border rounded-4 shadow-sm h-100">
+                            <div class="card-header bg-white py-3 border-bottom">
+                                <h6 class="fw-bold mb-0"><i class="fa-solid fa-key text-success me-2"></i>Active Administrator JWT Token</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">Admin Subject (Username):</label>
+                                    <div id="admTokUser" class="fw-bold text-dark">admin</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">Granted Authority (Role):</label>
+                                    <div><span class="badge role-admin">ROLE_ADMIN</span></div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">Tenant Scope:</label>
+                                    <div><span class="tenant-pill">PLATFORM_ADMIN</span></div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">Raw Cryptographic Bearer Token:</label>
+                                    <div id="admTokRaw" class="token-box">Loading token...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="card border rounded-4 shadow-sm h-100">
+                            <div class="card-header bg-white py-3 border-bottom">
+                                <h6 class="fw-bold mb-0"><i class="fa-solid fa-shield-halved text-primary me-2"></i>Edge Security Claims Audit</h6>
+                            </div>
+                            <div class="card-body">
+                                <p class="small text-muted mb-3">
+                                    The Spring Cloud API Gateway (Port 8080) validates this token on every request, extracts claims, and mutates downstream HTTP headers:
+                                </p>
+                                <ul class="list-group list-group-flush small">
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <code>X-User-Id</code> <span class="badge bg-light text-dark border">User Primary Key</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <code>X-User-Role</code> <span class="badge bg-light text-dark border">ROLE_ADMIN</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <code>X-Tenant-Id</code> <span class="badge bg-light text-dark border">PLATFORM_ADMIN</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <code>Algorithm</code> <span class="badge bg-success">HMAC-SHA256 (JJWT 0.12)</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Modal: Customer Product Details -->
+    <div class="modal fade" id="productDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+                <div class="modal-header border-bottom bg-light px-4 py-3 d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-2">
+                        <span id="modalProductCategoryBadge" class="badge bg-primary-subtle text-primary fw-semibold px-3 py-2 rounded-pill">Electronics</span>
+                        <span id="modalProductTenantBadge" class="badge bg-dark-subtle text-dark fw-semibold px-3 py-2 rounded-pill"><i class="fa-solid fa-store me-1 text-primary"></i>TENANT_TECH</span>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-4 align-items-center">
+                        <div class="col-md-5">
+                            <div class="position-relative rounded-4 overflow-hidden border bg-light text-center p-2 shadow-sm" style="height: 280px; display: flex; align-items: center; justify-content: center;">
+                                <img id="modalProductImage" src="" alt="Product Image" class="w-100 h-100 rounded-3" style="object-fit: cover;">
+                                <div id="modalProductIconFallback" class="display-1 text-muted" style="display: none;">
+                                    <i class="fa-solid fa-box"></i>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mt-3 px-1 small text-muted">
+                                <span><i class="fa-solid fa-barcode me-1 text-primary"></i>SKU: <strong id="modalProductSku" class="text-dark">--</strong></span>
+                                <span><i class="fa-solid fa-hashtag me-1 text-primary"></i>ID: <strong id="modalProductId" class="text-dark">--</strong></span>
+                            </div>
+                        </div>
+                        <div class="col-md-7">
+                            <h3 id="modalProductName" class="fw-bold text-dark mb-1">Product Name</h3>
+                            
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <div class="text-warning small">
+                                    <i class="fa-solid fa-star"></i>
+                                    <i class="fa-solid fa-star"></i>
+                                    <i class="fa-solid fa-star"></i>
+                                    <i class="fa-solid fa-star"></i>
+                                    <i class="fa-solid fa-star-half-stroke"></i>
+                                </div>
+                                <span class="small text-muted fw-semibold">(4.9 / 5.0 • Verified Customer Reviews)</span>
+                            </div>
+
+                            <div class="d-flex align-items-baseline gap-3 mb-3">
+                                <h2 id="modalProductPrice" class="fw-bold text-primary mb-0">$0.00</h2>
+                                <span id="modalProductStockBadge" class="badge bg-success-subtle text-success fs-6 px-3 py-2 rounded-pill">
+                                    <i class="fa-solid fa-circle-check me-1"></i>In Stock
+                                </span>
+                            </div>
+
+                            <div class="p-3 bg-light rounded-3 mb-3 border">
+                                <h6 class="fw-bold text-dark mb-1 small text-uppercase"><i class="fa-solid fa-circle-info text-primary me-2"></i>Product Details & Specs</h6>
+                                <p id="modalProductDescription" class="text-secondary small mb-0" style="line-height: 1.6;">Full product description goes here.</p>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-3 mb-4">
+                                <label class="small fw-bold text-muted text-nowrap">Quantity:</label>
+                                <div class="input-group input-group-sm" style="width: 130px;">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="decrementModalQty()"><i class="fa-solid fa-minus"></i></button>
+                                    <input type="number" id="modalProductQty" class="form-control text-center fw-bold" value="1" min="1" max="99">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="incrementModalQty()"><i class="fa-solid fa-plus"></i></button>
+                                </div>
+                                <span id="modalStockHelper" class="small text-muted"></span>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button id="btnModalAddToCart" class="btn btn-primary rounded-pill px-4 py-2 flex-grow-1 fw-semibold" onclick="addModalItemToCart()">
+                                    <i class="fa-solid fa-cart-plus me-1"></i> Add to Cart
+                                </button>
+                                <button id="btnModalBuyNow" class="btn btn-dark rounded-pill px-4 py-2 fw-semibold" onclick="buyNowModalItem()">
+                                    <i class="fa-solid fa-bolt me-1"></i> Buy Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-top px-4 py-2 d-flex justify-content-between small text-muted">
+                    <div>
+                        <i class="fa-solid fa-shield-halved text-success me-1"></i> Multi-Tenant Scoped & Protected via Microservices
+                    </div>
+                    <div>
+                        <i class="fa-solid fa-truck-fast text-primary me-1"></i> Instant Stock Reservation via OpenFeign
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Add New Product (For Vendors) -->
+    <div class="modal fade" id="newProductModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold">Publish New Product to Marketplace</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form onsubmit="handleVendorAddProduct(event)">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Product Name</label>
+                            <input type="text" id="vpName" class="form-control" required placeholder="e.g. Ultra Fast SSD Drive 1TB">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Description</label>
+                            <textarea id="vpDesc" class="form-control" rows="2" placeholder="Specifications and key details"></textarea>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col">
+                                <label class="form-label small fw-bold">Price ($)</label>
+                                <input type="number" step="0.01" id="vpPrice" class="form-control" required placeholder="89.99">
+                            </div>
+                            <div class="col">
+                                <label class="form-label small fw-bold">Initial Stock</label>
+                                <input type="number" id="vpStock" class="form-control" required placeholder="50">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold d-flex justify-content-between align-items-center">
+                                <span><i class="fa-solid fa-camera text-primary me-1"></i>Product Photo / Image</span>
+                                <span class="badge bg-primary-subtle text-primary">Visual Asset</span>
+                            </label>
+                            
+                            <!-- Preset Buttons for 1-Click Fast Photos -->
+                            <div class="d-flex flex-wrap gap-1 mb-2">
+                                <span class="small text-muted me-1 align-self-center">Presets:</span>
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 rounded-pill" onclick="setProductPresetPhoto('laptop')">💻 Laptop</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 rounded-pill" onclick="setProductPresetPhoto('headphones')">🎧 Headphones</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 rounded-pill" onclick="setProductPresetPhoto('phone')">📱 Phone</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 rounded-pill" onclick="setProductPresetPhoto('watch')">⌚ Watch</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 rounded-pill" onclick="setProductPresetPhoto('camera')">📷 Camera</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 rounded-pill" onclick="setProductPresetPhoto('sneakers')">👟 Shoes</button>
+                            </div>
+
+                            <!-- Image URL Input -->
+                            <div class="input-group mb-2">
+                                <span class="input-group-text"><i class="fa-solid fa-link"></i></span>
+                                <input type="url" id="vpImageUrl" class="form-control" placeholder="Paste image URL (https://...) or click a preset above" oninput="previewProductImage(this.value)">
+                            </div>
+
+                            <!-- Local File Upload Option -->
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <label class="btn btn-outline-primary btn-sm rounded-pill mb-0">
+                                    <i class="fa-solid fa-cloud-arrow-up me-1"></i> Upload Image from PC
+                                    <input type="file" id="vpImageFile" accept="image/*" style="display: none;" onchange="handleProductImageFileUpload(this)">
+                                </label>
+                                <span id="vpImageFileName" class="small text-muted text-truncate" style="max-width: 220px;"></span>
+                            </div>
+
+                            <!-- Live Thumbnail Preview Box -->
+                            <div id="productPhotoPreviewBox" class="border rounded-3 p-2 text-center bg-light position-relative" style="display: none;">
+                                <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1 rounded-circle p-1" style="width: 24px; height: 24px; line-height: 1;" onclick="clearProductPhoto()" title="Remove photo">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                                <img id="productPhotoPreviewImg" src="" alt="Product Photo Preview" style="max-height: 130px; max-width: 100%; object-fit: contain; border-radius: 8px;">
+                                <div class="small text-success mt-1 fw-semibold"><i class="fa-solid fa-circle-check me-1"></i>Photo ready to attach to listing</div>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col">
+                                <label class="form-label small fw-bold">Category</label>
+                                <input type="text" id="vpCat" class="form-control" placeholder="Electronics, Audio, etc.">
+                            </div>
+                            <div class="col">
+                                <label class="form-label small fw-bold">SKU Code</label>
+                                <input type="text" id="vpSku" class="form-control" placeholder="SKU-8821">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold rounded-pill">
+                            <i class="fa-solid fa-cloud-arrow-up me-1"></i> List Product in Marketplace
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Onboard Vendor Modal -->
+    <div class="modal fade" id="adminOnboardModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-building-circle-check text-primary me-2"></i>Onboard New Marketplace Vendor</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form onsubmit="handleAdminOnboardSubmit(event)">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Business Name</label>
+                            <input type="text" id="admVName" class="form-control" required placeholder="e.g. ZenTech Electronics">
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col">
+                                <label class="form-label small fw-bold">Tenant ID (Optional)</label>
+                                <input type="text" id="admVTenant" class="form-control" placeholder="TENANT_ZENTECH">
+                            </div>
+                            <div class="col">
+                                <label class="form-label small fw-bold">GSTIN / Reg. Number</label>
+                                <input type="text" id="admVReg" class="form-control" placeholder="REG-ZEN-5521">
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col">
+                                <label class="form-label small fw-bold">Contact Email</label>
+                                <input type="email" id="admVEmail" class="form-control" required placeholder="contact@zentech.com">
+                            </div>
+                            <div class="col">
+                                <label class="form-label small fw-bold">Contact Phone</label>
+                                <input type="text" id="admVPhone" class="form-control" placeholder="+1-555-9090">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Business Address</label>
+                            <input type="text" id="admVAddr" class="form-control" placeholder="123 Innovation Drive, Tech City">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold rounded-pill">
+                            <i class="fa-solid fa-check-circle me-1"></i> Onboard & Register Vendor
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-container">
+        <div id="portalToast" class="toast align-items-center text-white border-0 shadow" role="alert">
+            <div class="d-flex">
+                <div class="toast-body fw-semibold" id="toastContent">Message</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Client-Side Core State & Logic Script -->
+    <script>
+        const PORTAL_API = "http://localhost:3000/api";
+        const GATEWAY_API = "http://localhost:8080/api";
+        const SERVICE_PORTS = {
+            auth: "http://localhost:8081/api/auth",
+            users: "http://localhost:8081/api/users",
+            vendors: "http://localhost:8082/api/vendors",
+            products: "http://localhost:8083/api/products",
+            orders: "http://localhost:8084/api/orders"
+        };
+
+        async function probeBackendRouting() {
+            try {
+                const c = new AbortController();
+                const t = setTimeout(() => c.abort(), 300);
+                const res = await fetch("http://localhost:3000/api/auth/login", {
+                    method: "OPTIONS",
+                    signal: c.signal
+                });
+                clearTimeout(t);
+                if (res.ok || res.status === 200) {
+                    updateGatewayBadge("portal");
+                    return;
+                }
+            } catch (e) {}
+
+            try {
+                const c = new AbortController();
+                const t = setTimeout(() => c.abort(), 300);
+                const res = await fetch("http://localhost:8080/actuator/health", { signal: c.signal });
+                clearTimeout(t);
+                if (res.ok) {
+                    updateGatewayBadge("gateway");
+                    return;
+                }
+            } catch (e) {}
+
+            updateGatewayBadge("direct");
+        }
+
+        function updateGatewayBadge(mode) {
+            const badge = document.getElementById("gatewayStatusBadge");
+            if (!badge) return;
+            if (mode === "portal") {
+                badge.className = "badge bg-success-subtle text-success border border-success rounded-pill px-3 py-2";
+                badge.innerHTML = `<i class="fa-solid fa-bolt me-1 text-success"></i> Connected Live (Port 3000)`;
+            } else if (mode === "gateway") {
+                badge.className = "badge bg-success-subtle text-success border border-success rounded-pill px-3 py-2";
+                badge.innerHTML = `<i class="fa-solid fa-network-wired me-1 text-success"></i> Gateway (Port 8080)`;
+            } else {
+                badge.className = "badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-2";
+                badge.innerHTML = `<i class="fa-solid fa-server me-1 text-primary"></i> Microservices (8081-8084)`;
+            }
+        }
+
+        // Resilient Multi-Tier API Fetch:
+        // Priority 1: Port 3000 Web Portal Gateway (Bypasses browser CORS & stale Eureka IP)
+        // Priority 2: Port 8080 Spring Cloud Gateway (Standard SOA edge gateway)
+        // Priority 3: Direct Microservice Ports (8081-8084)
+        async function apiFetch(endpointPath, options = {}) {
+            let ep = endpointPath.startsWith("/") ? endpointPath : "/" + endpointPath;
+
+            // Inject security and tenant context headers
+            const prepHeaders = (baseHeaders = {}) => {
+                const h = { ...baseHeaders };
+                if (currentUser && currentUser.token) {
+                    if (!h["Authorization"]) h["Authorization"] = `Bearer ${currentUser.token}`;
+                    if (currentUser.role && !h["X-User-Role"]) h["X-User-Role"] = currentUser.role;
+                    if (currentUser.tenantId && !h["X-Tenant-Id"]) h["X-Tenant-Id"] = currentUser.tenantId;
+                    if (currentUser.userId && !h["X-User-Id"]) h["X-User-Id"] = String(currentUser.userId);
+                    if (currentUser.username && !h["X-User-Name"]) h["X-User-Name"] = currentUser.username;
+                }
+                return h;
+            };
+
+            const reqOpts = { ...options, headers: prepHeaders(options.headers) };
+
+            // 1. Try Port 3000 Portal Proxy First (Instant, 0 CORS issues)
+            try {
+                const c3000 = new AbortController();
+                const t3000 = setTimeout(() => c3000.abort(), 600);
+                const res = await fetch(`${PORTAL_API}${ep}`, { ...reqOpts, signal: c3000.signal });
+                clearTimeout(t3000);
+                if (res.ok || (res.status >= 400 && res.status < 500)) {
+                    updateGatewayBadge("portal");
+                    return res;
+                }
+            } catch (e) {}
+
+            // 2. Try Port 8080 Gateway
+            try {
+                const c8080 = new AbortController();
+                const t8080 = setTimeout(() => c8080.abort(), 400);
+                const res = await fetch(`${GATEWAY_API}${ep}`, { ...reqOpts, signal: c8080.signal });
+                clearTimeout(t8080);
+                if (res.ok || (res.status >= 400 && res.status < 500)) {
+                    updateGatewayBadge("gateway");
+                    return res;
+                }
+            } catch (e) {}
+
+            // 3. Fallback to Direct Microservice Ports
+            let directUrl = null;
+            if (ep.startsWith("/auth")) directUrl = SERVICE_PORTS.auth + ep.substring(5);
+            else if (ep.startsWith("/users")) directUrl = SERVICE_PORTS.users + ep.substring(6);
+            else if (ep.startsWith("/vendors")) directUrl = SERVICE_PORTS.vendors + ep.substring(8);
+            else if (ep.startsWith("/products")) directUrl = SERVICE_PORTS.products + ep.substring(9);
+            else if (ep.startsWith("/orders")) directUrl = SERVICE_PORTS.orders + ep.substring(7);
+            else if (ep.startsWith("http")) directUrl = ep;
+
+            if (directUrl) {
+                updateGatewayBadge("direct");
+                return await fetch(directUrl, reqOpts);
+            }
+
+            throw new Error("Unable to route request to microservice");
+        }
+
+        let currentUser = JSON.parse(localStorage.getItem("mg_user") || "null");
+        let cart = JSON.parse(localStorage.getItem("mg_cart") || "[]");
+        let marketProducts = [];
+
+        // ==============================================================
+        // 🇮🇳 MULTI-CURRENCY & REGIONAL LOCALIZATION (Default: India INR)
+        // ==============================================================
+        const CURRENCY_RATES = {
+            INR: { code: 'INR', symbol: '₹', rate: 80, flag: '🇮🇳', label: 'India (₹ INR)' },
+            USD: { code: 'USD', symbol: '$', rate: 1.0, flag: '🇺🇸', label: 'United States ($ USD)' },
+            EUR: { code: 'EUR', symbol: '€', rate: 0.92, flag: '🇪🇺', label: 'Europe (€ EUR)' },
+            GBP: { code: 'GBP', symbol: '£', rate: 0.79, flag: '🇬🇧', label: 'United Kingdom (£ GBP)' }
+        };
+
+        // Realistic Indian Market retail prices for catalog items
+        const INDIAN_MARKET_PRICES = {
+            "1": 99999,   // TechNova ProBook 16 Ultra Developer Laptop
+            "2": 19999,   // Apex Wave Wireless ANC Headphones
+            "3": 4999,    // Mani Pulse Ultra Smartwatch
+            "4": 9999     // Mani SoundBar Pro 120W
+        };
+
+        let activeCurrency = localStorage.getItem("mg_currency") || "INR"; // Default to India INR
+
+        function formatPrice(val, productId = null) {
+            val = Number(val) || 0;
+            const curr = CURRENCY_RATES[activeCurrency] || CURRENCY_RATES.INR;
+
+            if (activeCurrency === "INR") {
+                if (productId && INDIAN_MARKET_PRICES[String(productId)]) {
+                    return "₹" + INDIAN_MARKET_PRICES[String(productId)].toLocaleString('en-IN');
+                }
+                if (Math.abs(val - 1299.99) < 1) return "₹99,999";
+                if (Math.abs(val - 249.99) < 1) return "₹19,999";
+                if (Math.abs(val - 79.99) < 1) return "₹4,999";
+                if (Math.abs(val - 149.99) < 1) return "₹9,999";
+
+                const inrVal = Math.round(val * 80);
+                return "₹" + inrVal.toLocaleString('en-IN');
+            } else if (activeCurrency === "USD") {
+                return "$" + val.toFixed(2);
+            } else if (activeCurrency === "EUR") {
+                return "€" + (val * curr.rate).toFixed(2);
+            } else if (activeCurrency === "GBP") {
+                return "£" + (val * curr.rate).toFixed(2);
+            }
+            return "$" + val.toFixed(2);
+        }
+
+        function setMarketCurrency(currCode) {
+            if (!CURRENCY_RATES[currCode]) return;
+            activeCurrency = currCode;
+            localStorage.setItem("mg_currency", currCode);
+            updateCurrencyUI();
+
+            if (marketProducts && marketProducts.length) renderProductCards(marketProducts);
+            if (currentModalProduct) openProductDetailModal(currentModalProduct.id);
+            renderCartTable();
+            if (typeof fetchCustomerOrdersList === 'function') fetchCustomerOrdersList();
+            if (typeof fetchVendorCatalog === 'function') fetchVendorCatalog();
+            showNotification(`Region & Currency set to ${CURRENCY_RATES[currCode].flag} ${CURRENCY_RATES[currCode].label}`);
+        }
+
+        function updateCurrencyUI() {
+            const curr = CURRENCY_RATES[activeCurrency] || CURRENCY_RATES.INR;
+            const flagEl = document.getElementById("selectedCountryFlag");
+            const textEl = document.getElementById("selectedCurrencyText");
+            if (flagEl) flagEl.innerText = curr.flag;
+            if (textEl) textEl.innerText = curr.label;
+
+            document.querySelectorAll("[id^='curr-opt-']").forEach(el => {
+                if (el.id === 'curr-opt-' + activeCurrency) {
+                    el.classList.add("active");
+                } else {
+                    el.classList.remove("active");
+                }
+            });
+        }
+
+        // Notification Helper
+        function showNotification(msg, isSuccess = true) {
+            const toastEl = document.getElementById("portalToast");
+            toastEl.className = "toast align-items-center text-white border-0 shadow " + (isSuccess ? "bg-success" : "bg-danger");
+            document.getElementById("toastContent").innerText = msg;
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+
+        // Toggle Auth Tabs (Login / Register)
+        function toggleAuthForm(mode) {
+            const loginForm = document.getElementById("authFormLogin");
+            const regForm = document.getElementById("authFormRegister");
+            const tabs = document.querySelectorAll("#loginTabs .nav-link");
+
+            if (mode === "login") {
+                loginForm.style.display = "block";
+                regForm.style.display = "none";
+                tabs[0].classList.add("active");
+                tabs[1].classList.remove("active");
+            } else {
+                loginForm.style.display = "none";
+                regForm.style.display = "block";
+                tabs[0].classList.remove("active");
+                tabs[1].classList.add("active");
+            }
+        }
+
+        function toggleVendorRegFields(role) {
+            document.getElementById("vendorExtraFields").style.display = (role === "ROLE_VENDOR") ? "block" : "none";
+        }
+
+        // Handle Login Submission
+        async function handleLoginSubmit(e) {
+            if (e) e.preventDefault();
+            const u = document.getElementById("inputUsername").value;
+            const p = document.getElementById("inputPassword").value;
+            await authenticateUser(u, p);
+        }
+
+        // Handle Fast Login Button
+        async function performFastLogin(username, password) {
+            document.getElementById("inputUsername").value = username;
+            document.getElementById("inputPassword").value = password;
+            await authenticateUser(username, password);
+        }
+
+        // Core Authentication
+        async function authenticateUser(username, password) {
+            const btn = document.querySelector("#authFormLogin button[type='submit']");
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Authenticating...`;
+            }
+
+            try {
+                let res = await apiFetch("/auth/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username, password })
+                });
+
+                // Auto register fallback for default accounts if not yet in database
+                if (!res.ok) {
+                    if (username === "admin" && password === "jagadeesh") {
+                        await apiFetch("/auth/register", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                username: "admin",
+                                email: "admin@marketgrid.com",
+                                password: "jagadeesh",
+                                role: "ROLE_ADMIN",
+                                fullName: "Platform Administrator (Jagadeesh)",
+                                tenantId: "PLATFORM_ADMIN"
+                            })
+                        }).catch(() => {});
+                    } else if (username === "technova_admin" && password === "Vendor@123") {
+                        await apiFetch("/auth/register", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                username: "technova_admin",
+                                email: "admin@technova.com",
+                                password: "Vendor@123",
+                                role: "ROLE_VENDOR",
+                                fullName: "TechNova Innovations",
+                                tenantId: "TENANT_TECH"
+                            })
+                        }).catch(() => {});
+                    } else if (username === "apexaudio_admin" && password === "Vendor@123") {
+                        await apiFetch("/auth/register", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                username: "apexaudio_admin",
+                                email: "sales@apexaudio.com",
+                                password: "Vendor@123",
+                                role: "ROLE_VENDOR",
+                                fullName: "Apex Audio Labs",
+                                tenantId: "TENANT_APEX"
+                            })
+                        }).catch(() => {});
+                    } else if (username === "johndoe" && password === "Customer@123") {
+                        await apiFetch("/auth/register", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                username: "johndoe",
+                                email: "john.doe@example.com",
+                                password: "Customer@123",
+                                role: "ROLE_CUSTOMER",
+                                fullName: "John Doe"
+                            })
+                        }).catch(() => {});
+                    } else if (username === "mani" && password === "mani123") {
+                        await apiFetch("/auth/register", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                username: "mani",
+                                email: "mani@smartgadgets.com",
+                                password: "mani123",
+                                role: "ROLE_VENDOR",
+                                fullName: "Mani Smart Gadgets",
+                                tenantId: "TENANT_MANI"
+                            })
+                        }).catch(() => {});
+                    } else if (username === "venkat" && password === "venkat123") {
+                        await apiFetch("/auth/register", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                username: "venkat",
+                                email: "venkat@example.com",
+                                password: "venkat123",
+                                role: "ROLE_CUSTOMER",
+                                fullName: "Venkat Raman"
+                            })
+                        }).catch(() => {});
+                    }
+
+                    // Retry login after auto registration
+                    res = await apiFetch("/auth/login", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ username, password })
+                    });
+                }
+
+                const data = await res.json();
+                if (res.ok && data.token) {
+                    currentUser = data;
+                    localStorage.setItem("mg_user", JSON.stringify(data));
+                    showNotification(`Welcome, ${data.username}! Logged in as ${data.role}`);
+                    renderAppState();
+                } else {
+                    showNotification(data.error || "Authentication failed. Invalid username or password.", false);
+                }
+            } catch (err) {
+                showNotification("Authentication error: " + err.message, false);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fa-solid fa-unlock-keyhole me-1"></i> Authenticate & Enter Portal`;
+                }
+            }
+        }
+
+        // Handle User Registration
+        async function handleRegisterSubmit(e) {
+            e.preventDefault();
+            const role = document.getElementById("regRole").value;
+            const username = document.getElementById("regUsername").value;
+            const fullName = document.getElementById("regFullName").value;
+            const email = document.getElementById("regEmail").value;
+            const password = document.getElementById("regPassword").value;
+            const businessName = document.getElementById("regBusinessName").value;
+            const tenantId = document.getElementById("regTenantId").value;
+
+            const payload = {
+                username,
+                fullName,
+                email,
+                password,
+                role,
+                businessName: (role === "ROLE_VENDOR") ? businessName : null,
+                tenantId: (role === "ROLE_VENDOR" && tenantId) ? tenantId : null
+            };
+
+            try {
+                const res = await apiFetch("/auth/register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    if (role === "ROLE_VENDOR") {
+                        const finalTenant = tenantId || ("TENANT_" + (businessName || username).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10));
+                        const vPayload = {
+                            businessName: businessName || (fullName + " Commerce"),
+                            contactEmail: email,
+                            address: "Marketplace Registered Vendor Location"
+                        };
+                        try {
+                            await apiFetch("/vendors/onboard", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json", "X-Tenant-Id": finalTenant, "X-User-Role": "ROLE_VENDOR" },
+                                body: JSON.stringify(vPayload)
+                            });
+                        } catch(e) {}
+                    }
+                    showNotification("Account registered successfully! Logging in...");
+                    await authenticateUser(username, password);
+                } else {
+                    showNotification(data.error || "Registration failed", false);
+                }
+            } catch (err) {
+                showNotification("Registration failed: " + err.message, false);
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem("mg_user");
+            showNotification("Logged out successfully");
+            renderAppState();
+        }
+
+        function navigateHome() {
+            if (currentUser) {
+                renderAppState();
+            } else {
+                toggleAuthForm('login');
+            }
+        }
+
+        // Render Entire Application State based on User & Role
+        function renderAppState() {
+            updateCurrencyUI();
+            const viewLogin = document.getElementById("view-login");
+            const viewDashboard = document.getElementById("view-dashboard");
+            const navUser = document.getElementById("navUserArea");
+            const navPills = document.getElementById("roleSpecificNav");
+
+            if (!currentUser) {
+                // Not Logged In -> Show Login Page
+                viewLogin.style.display = "block";
+                viewDashboard.style.display = "none";
+                navUser.innerHTML = "";
+                return;
+            }
+
+            // Logged In -> Show Dashboard
+            viewLogin.style.display = "none";
+            viewDashboard.style.display = "block";
+
+            // User header badge
+            let roleClass = "role-customer";
+            if (currentUser.role === "ROLE_ADMIN") roleClass = "role-admin";
+            if (currentUser.role === "ROLE_VENDOR") roleClass = "role-vendor";
+
+            navUser.innerHTML = `
+                <div class="d-flex align-items-center gap-2">
+                    <span class="fw-bold small text-dark"><i class="fa-solid fa-user me-1 text-primary"></i>${currentUser.username}</span>
+                    <span class="role-badge ${roleClass}">${currentUser.role.replace("ROLE_", "")}</span>
+                    ${currentUser.tenantId ? `<span class="tenant-pill">${currentUser.tenantId}</span>` : ''}
+                    <button class="btn btn-outline-danger btn-sm rounded-pill ms-2 px-3" onclick="logout()">
+                        <i class="fa-solid fa-arrow-right-from-bracket me-1"></i> Logout
+                    </button>
+                </div>
+            `;
+
+            // Build Role-Specific Navigation Tabs
+            if (currentUser.role === "ROLE_VENDOR") {
+                // VENDOR ONLY SEES: My Products, Orders, Customer Details
+                navPills.innerHTML = `
+                    <li class="nav-item">
+                        <button class="nav-link active" onclick="activatePortalTab('vendor-products')">
+                            <i class="fa-solid fa-boxes-stacked me-1"></i> My Products
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" onclick="activatePortalTab('vendor-orders')">
+                            <i class="fa-solid fa-truck-ramp-box me-1"></i> Orders Received
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" onclick="activatePortalTab('vendor-customers')">
+                            <i class="fa-solid fa-users me-1"></i> Customer Details (Buyers)
+                        </button>
+                    </li>
+                `;
+                activatePortalTab('vendor-products');
+            } else if (currentUser.role === "ROLE_CUSTOMER") {
+                // CUSTOMER ONLY SEES: Search Storefront, Cart, Order History
+                const cartQty = cart.reduce((sum, i) => sum + i.quantity, 0);
+                navPills.innerHTML = `
+                    <li class="nav-item">
+                        <button class="nav-link active" onclick="activatePortalTab('customer-storefront')">
+                            <i class="fa-solid fa-store me-1"></i> Search & Shop
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link position-relative" onclick="activatePortalTab('customer-cart')">
+                            <i class="fa-solid fa-cart-shopping me-1"></i> My Cart
+                            <span id="navCartBadge" class="badge rounded-pill bg-danger ms-1" style="${cartQty > 0 ? '' : 'display:none;'}">${cartQty}</span>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" onclick="activatePortalTab('customer-orders')">
+                            <i class="fa-solid fa-clock-rotate-left me-1"></i> My Orders
+                        </button>
+                    </li>
+                `;
+                activatePortalTab('customer-storefront');
+            } else if (currentUser.role === "ROLE_ADMIN") {
+                // ADMIN SEES: Governance, Directory, Security & Tokens (ADMIN ONLY!)
+                navPills.innerHTML = `
+                    <li class="nav-item">
+                        <button class="nav-link active" onclick="activatePortalTab('admin-governance')">
+                            <i class="fa-solid fa-crown text-warning me-1"></i> Vendor Governance & Approvals
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" onclick="activatePortalTab('admin-tokens')">
+                            <i class="fa-solid fa-key text-success me-1"></i> Auth & Tokens (Admin Only)
+                        </button>
+                    </li>
+                `;
+                activatePortalTab('admin-governance');
+            }
+        }
+
+        // Switch Active Section
+        function activatePortalTab(sectionId) {
+            // Hide all sections
+            document.querySelectorAll(".portal-section").forEach(sec => sec.style.display = "none");
+            document.querySelectorAll("#roleSpecificNav .nav-link").forEach(btn => btn.classList.remove("active"));
+
+            // Show selected section
+            const targetSec = document.getElementById("section-" + sectionId);
+            if (targetSec) targetSec.style.display = "block";
+
+            // Highlight button
+            const activeBtn = Array.from(document.querySelectorAll("#roleSpecificNav .nav-link"))
+                .find(b => b.getAttribute("onclick")?.includes(sectionId));
+            if (activeBtn) activeBtn.classList.add("active");
+
+            // Trigger data fetches
+            if (sectionId === "customer-storefront") fetchMarketProducts();
+            if (sectionId === "customer-cart") renderCartTable();
+            if (sectionId === "customer-orders") fetchCustomerOrdersList();
+            if (sectionId === "vendor-products") fetchVendorCatalog();
+            if (sectionId === "vendor-orders") fetchVendorOrdersData();
+            if (sectionId === "vendor-customers") fetchVendorCustomersData();
+            if (sectionId === "admin-governance") fetchAdminVendorsDirectory();
+            if (sectionId === "admin-tokens") renderAdminTokens();
+        }
+
+        // ==============================================================
+        // 🛍️ CUSTOMER LOGIC
+        // ==============================================================
+        async function fetchMarketProducts() {
+            const grid = document.getElementById("storefrontGrid");
+            try {
+                const res = await apiFetch("/products");
+                marketProducts = await res.json();
+                renderProductCards(marketProducts);
+            } catch (err) {
+                grid.innerHTML = `<div class="col-12 text-center py-5 text-danger">Error connecting to Product Service: ${err.message}</div>`;
+            }
+        }
+
+        // Preset High-Resolution Product Photos
+        const PHOTO_PRESETS = {
+            laptop: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=500&auto=format&fit=crop&q=60",
+            headphones: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&auto=format&fit=crop&q=60",
+            phone: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500&auto=format&fit=crop&q=60",
+            watch: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&auto=format&fit=crop&q=60",
+            camera: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=500&auto=format&fit=crop&q=60",
+            sneakers: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&auto=format&fit=crop&q=60"
+        };
+
+        function setProductPresetPhoto(type) {
+            const url = PHOTO_PRESETS[type] || "";
+            document.getElementById("vpImageUrl").value = url;
+            previewProductImage(url);
+        }
+
+        function previewProductImage(url) {
+            const box = document.getElementById("productPhotoPreviewBox");
+            const img = document.getElementById("productPhotoPreviewImg");
+            if (url && url.trim().length > 5) {
+                img.src = url.trim();
+                box.style.display = "block";
+            } else {
+                box.style.display = "none";
+                img.src = "";
+            }
+        }
+
+        function clearProductPhoto() {
+            document.getElementById("vpImageUrl").value = "";
+            const fileInput = document.getElementById("vpImageFile");
+            if (fileInput) fileInput.value = "";
+            const fileNameSpan = document.getElementById("vpImageFileName");
+            if (fileNameSpan) fileNameSpan.innerText = "";
+            previewProductImage("");
+        }
+
+        function handleProductImageFileUpload(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                document.getElementById("vpImageFileName").innerText = file.name;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const dataUrl = e.target.result;
+                    document.getElementById("vpImageUrl").value = dataUrl;
+                    previewProductImage(dataUrl);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function saveProductPhoto(id, sku, name, url) {
+            let photos = JSON.parse(localStorage.getItem("mg_photos") || "{}");
+            if (id) photos["id_" + id] = url;
+            if (sku) photos["sku_" + sku] = url;
+            if (name) photos["name_" + name.toLowerCase()] = url;
+            localStorage.setItem("mg_photos", JSON.stringify(photos));
+        }
+
+        function getProductPhoto(p) {
+            if (p.imageUrl) return p.imageUrl;
+            let photos = JSON.parse(localStorage.getItem("mg_photos") || "{}");
+            if (p.id && photos["id_" + p.id]) return photos["id_" + p.id];
+            if (p.sku && photos["sku_" + p.sku]) return photos["sku_" + p.sku];
+            if (p.name && photos["name_" + p.name.toLowerCase()]) return photos["name_" + p.name.toLowerCase()];
+
+            // Smart fallback based on category or product name
+            const str = ((p.name || "") + " " + (p.category || "")).toLowerCase();
+            if (str.includes("laptop") || str.includes("macbook") || str.includes("dell") || str.includes("thinkpad")) {
+                return PHOTO_PRESETS.laptop;
+            }
+            if (str.includes("headphone") || str.includes("audio") || str.includes("sound") || str.includes("earphone") || str.includes("airpod") || str.includes("apex")) {
+                return PHOTO_PRESETS.headphones;
+            }
+            if (str.includes("phone") || str.includes("mobile") || str.includes("iphone") || str.includes("samsung")) {
+                return PHOTO_PRESETS.phone;
+            }
+            if (str.includes("watch") || str.includes("smartwatch") || str.includes("band")) {
+                return PHOTO_PRESETS.watch;
+            }
+            if (str.includes("camera") || str.includes("lens") || str.includes("dslr")) {
+                return PHOTO_PRESETS.camera;
+            }
+            if (str.includes("shoe") || str.includes("sneaker") || str.includes("boot") || str.includes("nike")) {
+                return PHOTO_PRESETS.sneakers;
+            }
+            return null;
+        }
+
+        function renderProductCards(products) {
+            const grid = document.getElementById("storefrontGrid");
+            if (!products || products.length === 0) {
+                grid.innerHTML = `<div class="col-12 text-center py-5 text-muted">No products available in marketplace yet.</div>`;
+                return;
+            }
+
+            grid.innerHTML = products.map(p => {
+                const photo = getProductPhoto(p);
+                return `
+                <div class="col-sm-6 col-md-4 col-lg-3">
+                    <div class="product-card shadow-sm" style="cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onclick="openProductDetailModal(${p.id})" title="Click to view details">
+                        <div class="product-img-box position-relative overflow-hidden">
+                            <span class="category-tag">${p.category || 'General'}</span>
+                            ${photo ? 
+                                `<img src="${photo}" alt="${p.name}" class="w-100 h-100" style="object-fit: cover;" onerror="this.outerHTML='<i class=\\'${getIconForCategory(p.category)}\\'></i>'">` : 
+                                `<i class="${getIconForCategory(p.category)}"></i>`
+                            }
+                        </div>
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="badge bg-light text-dark border"><i class="fa-solid fa-store me-1 text-primary"></i>${p.tenantId}</span>
+                                <span class="badge ${p.stockQuantity > 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">
+                                    ${p.stockQuantity > 0 ? p.stockQuantity + ' in stock' : 'Out of stock'}
+                                </span>
+                            </div>
+                            <h6 class="fw-bold mb-1 text-dark">${p.name}</h6>
+                            <p class="text-muted small text-truncate mb-3">${p.description || 'Verified Marketplace Product'}</p>
+                            <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+                                <h5 class="fw-bold text-primary mb-0">${formatPrice(p.price, p.id)}</h5>
+                                <div class="d-flex gap-1 align-items-center">
+                                    <button class="btn btn-sm btn-outline-secondary rounded-pill px-2" 
+                                        onclick="event.stopPropagation(); openProductDetailModal(${p.id})" title="View Details">
+                                        <i class="fa-solid fa-eye me-1"></i>View
+                                    </button>
+                                    <button class="btn btn-sm btn-primary rounded-pill px-3" 
+                                        onclick="event.stopPropagation(); addSingleItemToCart(${p.id})" ${p.stockQuantity <= 0 ? 'disabled' : ''}>
+                                        <i class="fa-solid fa-cart-plus me-1"></i> Add
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join("");
+        }
+
+        // ==============================================================
+        // 🔍 PRODUCT DETAIL MODAL LOGIC
+        // ==============================================================
+        let currentModalProduct = null;
+
+        function openProductDetailModal(productId) {
+            const p = marketProducts.find(item => item.id === productId);
+            if (!p) return;
+            currentModalProduct = p;
+
+            document.getElementById("modalProductName").innerText = p.name;
+            document.getElementById("modalProductId").innerText = p.id;
+            document.getElementById("modalProductSku").innerText = p.sku || "PROD-" + p.id;
+            document.getElementById("modalProductCategoryBadge").innerText = p.category || "General";
+            document.getElementById("modalProductTenantBadge").innerHTML = `<i class="fa-solid fa-store me-1 text-primary"></i>${p.tenantId}`;
+            document.getElementById("modalProductPrice").innerText = formatPrice(p.price, p.id);
+            document.getElementById("modalProductDescription").innerText = p.description || "High-performance verified product from " + p.tenantId + ". Fully validated against MarketGrid multi-tenant quality standards.";
+
+            const stockBadge = document.getElementById("modalProductStockBadge");
+            const stockHelper = document.getElementById("modalStockHelper");
+            const qtyInput = document.getElementById("modalProductQty");
+            const btnAdd = document.getElementById("btnModalAddToCart");
+            const btnBuy = document.getElementById("btnModalBuyNow");
+
+            qtyInput.value = 1;
+            qtyInput.max = p.stockQuantity || 1;
+
+            if (p.stockQuantity > 0) {
+                stockBadge.className = "badge bg-success-subtle text-success fs-6 px-3 py-2 rounded-pill";
+                stockBadge.innerHTML = `<i class="fa-solid fa-circle-check me-1"></i>${p.stockQuantity} in stock`;
+                stockHelper.innerText = `Available: ${p.stockQuantity}`;
+                btnAdd.disabled = false;
+                btnBuy.disabled = false;
+            } else {
+                stockBadge.className = "badge bg-danger-subtle text-danger fs-6 px-3 py-2 rounded-pill";
+                stockBadge.innerHTML = `<i class="fa-solid fa-circle-xmark me-1"></i>Out of stock`;
+                stockHelper.innerText = "Currently unavailable";
+                btnAdd.disabled = true;
+                btnBuy.disabled = true;
+            }
+
+            const photo = getProductPhoto(p);
+            const imgEl = document.getElementById("modalProductImage");
+            const fallbackEl = document.getElementById("modalProductIconFallback");
+
+            if (photo) {
+                imgEl.src = photo;
+                imgEl.style.display = "block";
+                fallbackEl.style.display = "none";
+            } else {
+                imgEl.style.display = "none";
+                fallbackEl.style.display = "block";
+                fallbackEl.innerHTML = `<i class="${getIconForCategory(p.category)}"></i>`;
+            }
+
+            const modalEl = document.getElementById("productDetailModal");
+            const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modalInstance.show();
+        }
+
+        function incrementModalQty() {
+            if (!currentModalProduct) return;
+            const input = document.getElementById("modalProductQty");
+            let val = parseInt(input.value) || 1;
+            if (val < currentModalProduct.stockQuantity) {
+                input.value = val + 1;
+            }
+        }
+
+        function decrementModalQty() {
+            const input = document.getElementById("modalProductQty");
+            let val = parseInt(input.value) || 1;
+            if (val > 1) {
+                input.value = val - 1;
+            }
+        }
+
+        function addModalItemToCart() {
+            if (!currentModalProduct) return;
+            const qty = parseInt(document.getElementById("modalProductQty").value) || 1;
+            
+            const existing = cart.find(c => c.productId === currentModalProduct.id);
+            if (existing) {
+                if (existing.quantity + qty > currentModalProduct.stockQuantity) {
+                    showNotification(`Cannot add ${qty} more. Max stock is ${currentModalProduct.stockQuantity}`, false);
+                    return;
+                }
+                existing.quantity += qty;
+            } else {
+                cart.push({
+                    productId: currentModalProduct.id,
+                    name: currentModalProduct.name,
+                    price: currentModalProduct.price,
+                    vendorTenantId: currentModalProduct.tenantId,
+                    quantity: qty
+                });
+            }
+
+            localStorage.setItem("mg_cart", JSON.stringify(cart));
+            updateCartCounter();
+            showNotification(`Added ${qty} × "${currentModalProduct.name}" to cart!`);
+
+            const modalEl = document.getElementById("productDetailModal");
+            const modalInstance = bootstrap.Modal.getInstance(modalEl);
+            if (modalInstance) modalInstance.hide();
+        }
+
+        function buyNowModalItem() {
+            addModalItemToCart();
+            activatePortalTab("customer-cart");
+        }
+
+        function getIconForCategory(cat) {
+            cat = (cat || "").toLowerCase();
+            if (cat.includes("audio") || cat.includes("sound") || cat.includes("headphone")) return "fa-solid fa-headphones";
+            if (cat.includes("laptop") || cat.includes("pc") || cat.includes("computer")) return "fa-solid fa-laptop";
+            if (cat.includes("phone") || cat.includes("mobile")) return "fa-solid fa-mobile-screen";
+            return "fa-solid fa-box";
+        }
+
+        function filterMarketProducts() {
+            const q = document.getElementById("searchBox").value.toLowerCase();
+            const filtered = marketProducts.filter(p => 
+                p.name.toLowerCase().includes(q) || 
+                (p.category && p.category.toLowerCase().includes(q)) ||
+                p.tenantId.toLowerCase().includes(q)
+            );
+            renderProductCards(filtered);
+        }
+
+        function addSingleItemToCart(productId) {
+            const p = marketProducts.find(item => item.id === productId);
+            if (!p) return;
+
+            const existing = cart.find(c => c.productId === productId);
+            if (existing) {
+                if (existing.quantity >= p.stockQuantity) {
+                    showNotification("Max stock reached for this item", false);
+                    return;
+                }
+                existing.quantity += 1;
+            } else {
+                cart.push({
+                    productId: p.id,
+                    name: p.name,
+                    price: p.price,
+                    vendorTenantId: p.tenantId,
+                    quantity: 1
+                });
+            }
+
+            localStorage.setItem("mg_cart", JSON.stringify(cart));
+            updateCartCounter();
+            showNotification(`Added "${p.name}" to cart!`);
+        }
+
+        function updateCartCounter() {
+            const count = cart.reduce((sum, i) => sum + i.quantity, 0);
+            const badge = document.getElementById("navCartBadge");
+            if (badge) {
+                badge.innerText = count;
+                badge.style.display = count > 0 ? "inline-block" : "none";
+            }
+        }
+
+        function renderCartTable() {
+            const container = document.getElementById("cartItemsContainer");
+            const cCount = document.getElementById("cartItemCount");
+            const cTotal = document.getElementById("cartTotalSum");
+
+            if (cart.length === 0) {
+                container.innerHTML = `<p class="text-center py-5 text-muted mb-0">Your cart is empty. Browse the storefront to add items!</p>`;
+                cCount.innerText = "0";
+                cTotal.innerText = "$0.00";
+                return;
+            }
+
+            let sum = 0;
+            let qty = 0;
+
+            container.innerHTML = `
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Product</th>
+                                <th>Vendor Tenant</th>
+                                <th>Unit Price</th>
+                                <th>Qty</th>
+                                <th>Subtotal</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${cart.map((item, idx) => {
+                                const sub = item.price * item.quantity;
+                                sum += sub;
+                                qty += item.quantity;
+                                return `
+                                    <tr>
+                                        <td><strong>${item.name}</strong></td>
+                                        <td><span class="badge bg-light text-dark border">${item.vendorTenantId}</span></td>
+                                        <td>${formatPrice(item.price, item.productId)}</td>
+                                        <td>
+                                            <input type="number" min="1" max="99" value="${item.quantity}" class="form-control form-control-sm text-center" style="width: 70px;" onchange="changeCartItemQty(${idx}, this.value)">
+                                        </td>
+                                        <td><strong>${formatPrice(sub)}</strong></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-link text-danger" onclick="removeCartItem(${idx})"><i class="fa-solid fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join("")}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            cCount.innerText = qty;
+            cTotal.innerText = formatPrice(sum);
+            updateCartCounter();
+        }
+
+        function changeCartItemQty(idx, val) {
+            val = parseInt(val);
+            if (val <= 0) return removeCartItem(idx);
+            cart[idx].quantity = val;
+            localStorage.setItem("mg_cart", JSON.stringify(cart));
+            renderCartTable();
+        }
+
+        function removeCartItem(idx) {
+            cart.splice(idx, 1);
+            localStorage.setItem("mg_cart", JSON.stringify(cart));
+            renderCartTable();
+        }
+
+        function clearCart() {
+            cart = [];
+            localStorage.setItem("mg_cart", JSON.stringify(cart));
+            renderCartTable();
+        }
+
+        async function executeCustomerOrder() {
+            if (cart.length === 0) {
+                showNotification("Cart is empty", false);
+                return;
+            }
+
+            const addr = document.getElementById("cartShippingAddress").value;
+            if (!addr) {
+                showNotification("Please provide a shipping delivery address", false);
+                return;
+            }
+
+            const orderPayload = {
+                shippingAddress: addr,
+                items: cart.map(i => ({ productId: i.productId, quantity: i.quantity }))
+            };
+
+            const btn = document.getElementById("btnExecuteOrder");
+            btn.disabled = true;
+            btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Processing Multi-Vendor Checkout...`;
+
+            try {
+                const res = await apiFetch("/orders", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(orderPayload)
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    clearCart();
+                    showNotification(`Order #${data.orderNumber} successfully placed for ${formatPrice(data.totalAmount)}!`);
+                    activatePortalTab("customer-orders");
+                } else {
+                    showNotification(data.error || "Order placement failed", false);
+                }
+            } catch (err) {
+                showNotification("Failed to connect to Order Service: " + err.message, false);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-credit-card me-1"></i> Place Multi-Vendor Order`;
+            }
+        }
+
+        async function fetchCustomerOrdersList() {
+            const tbody = document.getElementById("customerOrdersTbody");
+            try {
+                const res = await apiFetch("/orders/my-orders");
+                const orders = await res.json();
+
+                if (!orders || orders.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted">No orders found. Place an order to see it here!</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = orders.map(o => `
+                    <tr>
+                        <td><strong>${o.orderNumber}</strong></td>
+                        <td>${new Date(o.createdAt).toLocaleString()}</td>
+                        <td>
+                            ${o.items.map(it => `
+                                <div class="small">
+                                    • ${it.productName} (x${it.quantity}) - <span class="badge bg-light text-dark border">${it.vendorTenantId}</span>
+                                </div>
+                            `).join("")}
+                        </td>
+                        <td><strong class="text-primary">${formatPrice(o.totalAmount)}</strong></td>
+                        <td><span class="badge bg-success-subtle text-success border border-success">${o.status}</span></td>
+                    </tr>
+                `).join("");
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-danger">Error retrieving order history: ${err.message}</td></tr>`;
+            }
+        }
+
+        // ==============================================================
+        // 🏢 VENDOR LOGIC (Tenant Scoped)
+        // ==============================================================
+        async function fetchVendorCatalog() {
+            document.getElementById("vTitleBusinessName").innerText = currentUser.username;
+            document.getElementById("vTitleTenantId").innerText = currentUser.tenantId;
+            document.getElementById("vTitleEmail").innerText = currentUser.email || "";
+            const tbody = document.getElementById("vendorCatalogTbody");
+            try {
+                const res = await apiFetch("/products/vendor");
+                const products = await res.json();
+
+                if (!products || products.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No products listed in your catalog yet. Click "Add New Product" to list one!</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = products.map(p => {
+                    const photo = getProductPhoto(p);
+                    return `
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                ${photo ? 
+                                    `<img src="${photo}" class="rounded-3 border shadow-sm" style="width: 48px; height: 48px; object-fit: cover;" onerror="this.outerHTML='<div class=\\'rounded-3 bg-light border p-2 text-center\\' style=\\'width:48px;height:48px;\\'><i class=\\'${getIconForCategory(p.category)}\\'></i></div>'">` : 
+                                    `<div class="rounded-3 bg-light border p-2 text-center" style="width: 48px; height: 48px;"><i class="${getIconForCategory(p.category)} text-muted"></i></div>`
+                                }
+                                <div>
+                                    <strong class="text-dark">${p.name}</strong><br>
+                                    <small class="text-muted">${p.description || 'Standard product'}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td><code>${p.sku || 'N/A'}</code></td>
+                        <td><span class="badge bg-light text-dark border">${p.category || 'General'}</span></td>
+                        <td><strong>${formatPrice(p.price, p.id)}</strong></td>
+                        <td><span class="badge bg-primary-subtle text-primary">${p.stockQuantity}</span></td>
+                        <td><span class="badge ${p.status === 'ACTIVE' ? 'bg-success' : 'bg-secondary'}">${p.status}</span></td>
+                    </tr>`;
+                }).join("");
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-danger">Error retrieving vendor catalog: ${err.message}</td></tr>`;
+            }
+        }
+
+        async function handleVendorAddProduct(e) {
+            e.preventDefault();
+            const name = document.getElementById("vpName").value;
+            const desc = document.getElementById("vpDesc").value;
+            const price = parseFloat(document.getElementById("vpPrice").value);
+            const stock = parseInt(document.getElementById("vpStock").value);
+            const cat = document.getElementById("vpCat").value;
+            const sku = document.getElementById("vpSku").value;
+            const photoUrl = document.getElementById("vpImageUrl") ? document.getElementById("vpImageUrl").value.trim() : "";
+
+            try {
+                const res = await apiFetch("/products", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        name,
+                        description: desc,
+                        price,
+                        stockQuantity: stock,
+                        category: cat,
+                        sku
+                    })
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    if (photoUrl) {
+                        saveProductPhoto(data.id, data.sku, data.name, photoUrl);
+                    }
+                    clearProductPhoto();
+                    showNotification(`Product "${data.name}" listed under ${data.tenantId}!`);
+                    const modal = bootstrap.Modal.getInstance(document.getElementById("newProductModal"));
+                    if (modal) modal.hide();
+                    fetchVendorCatalog();
+                } else {
+                    showNotification(data.error || "Failed to add product", false);
+                }
+            } catch (err) {
+                showNotification("Error: " + err.message, false);
+            }
+        }
+
+        async function fetchVendorOrdersData() {
+            const tbody = document.getElementById("vendorOrdersTbody");
+            try {
+                const res = await apiFetch("/orders/vendor-orders");
+                const items = await res.json();
+
+                if (!items || items.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No orders placed for your products yet.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = items.map(i => `
+                    <tr>
+                        <td><strong>${i.orderNumber}</strong></td>
+                        <td>${i.customerUsername || 'Customer #' + i.customerId}</td>
+                        <td>${i.productName}</td>
+                        <td>x${i.quantity}</td>
+                        <td><strong class="text-success">${formatPrice(i.subtotal)}</strong></td>
+                        <td><span class="badge bg-success-subtle text-success">${i.orderStatus}</span></td>
+                        <td>${new Date(i.orderCreatedAt).toLocaleDateString()}</td>
+                    </tr>
+                `).join("");
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">Error fetching vendor orders: ${err.message}</td></tr>`;
+            }
+        }
+
+        async function fetchVendorCustomersData() {
+            const tbody = document.getElementById("vendorCustomersTbody");
+            try {
+                const res = await apiFetch("/orders/vendor-orders");
+                const items = await res.json();
+
+                if (!items || items.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted">No customers have purchased from your tenant store yet.</td></tr>`;
+                    return;
+                }
+
+                // Group by Customer ID
+                const customerMap = {};
+                items.forEach(it => {
+                    const cid = it.customerId;
+                    if (!customerMap[cid]) {
+                        customerMap[cid] = {
+                            customerId: cid,
+                            username: it.customerUsername || ("Customer #" + cid),
+                            address: it.shippingAddress || "Standard Marketplace Address",
+                            itemsCount: 0,
+                            totalSpend: 0
+                        };
+                    }
+                    customerMap[cid].itemsCount += it.quantity;
+                    customerMap[cid].totalSpend += it.subtotal;
+                });
+
+                const customers = Object.values(customerMap);
+
+                tbody.innerHTML = customers.map(c => `
+                    <tr>
+                        <td><strong>#${c.customerId}</strong></td>
+                        <td><i class="fa-solid fa-user me-1 text-primary"></i>${c.username}</td>
+                        <td><small class="text-muted"><i class="fa-solid fa-location-dot me-1 text-danger"></i>${c.address}</small></td>
+                        <td><span class="badge bg-primary-subtle text-primary">${c.itemsCount} item(s)</span></td>
+                        <td><strong class="text-success">${formatPrice(c.totalSpend)}</strong></td>
+                    </tr>
+                `).join("");
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-danger">Error fetching customer records.</td></tr>`;
+            }
+        }
+
+        // ==============================================================
+        // 👑 ADMIN LOGIC (Governance & Security)
+        // ==============================================================
+        async function fetchAdminVendorsDirectory() {
+            const tbody = document.getElementById("adminVendorsTbody");
+            const statTot = document.getElementById("statTotalVendors");
+            const statApp = document.getElementById("statApprovedVendors");
+            const statPen = document.getElementById("statPendingVendors");
+
+            try {
+                let res = await apiFetch("/vendors");
+                let vendors = null;
+                if (res.ok) {
+                    vendors = await res.json();
+                }
+
+                if (!Array.isArray(vendors) || vendors.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+                                <div class="text-muted mb-3">
+                                    <i class="fa-solid fa-store-slash fs-2 text-secondary mb-2 d-block"></i>
+                                    <strong>No registered marketplace vendors found.</strong>
+                                    <p class="small mb-0">Seed demo vendors or onboard a new seller to start governance.</p>
+                                </div>
+                                <div class="d-flex justify-content-center gap-2">
+                                    <button class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="seedSampleVendors()">
+                                        <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Quick Seed TechNova & Apex
+                                    </button>
+                                    <button class="btn btn-sm btn-primary rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#adminOnboardModal">
+                                        <i class="fa-solid fa-plus me-1"></i> Onboard New Vendor
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>`;
+                    if (statTot) statTot.innerText = "0";
+                    if (statApp) statApp.innerText = "0";
+                    if (statPen) statPen.innerText = "0";
+                    return;
+                }
+
+                if (statTot) statTot.innerText = vendors.length;
+                if (statApp) statApp.innerText = vendors.filter(v => v.status === "APPROVED").length;
+                if (statPen) statPen.innerText = vendors.filter(v => v.status !== "APPROVED").length;
+
+                tbody.innerHTML = vendors.map(v => `
+                    <tr>
+                        <td><strong>#${v.id}</strong></td>
+                        <td>
+                            <div class="fw-bold text-dark"><i class="fa-solid fa-building text-primary me-2"></i>${v.businessName}</div>
+                            <small class="text-muted"><i class="fa-solid fa-location-dot me-1 text-danger"></i>${v.address || 'Silicon Valley, CA'}</small>
+                        </td>
+                        <td><span class="tenant-pill">${v.tenantId}</span></td>
+                        <td><code>${v.businessRegistrationNumber || 'REG-STD-001'}</code></td>
+                        <td>
+                            <div><i class="fa-solid fa-envelope me-1 text-muted"></i><a href="mailto:${v.contactEmail}" class="text-decoration-none">${v.contactEmail}</a></div>
+                            <small class="text-muted"><i class="fa-solid fa-phone me-1 text-muted"></i>${v.contactPhone || 'N/A'}</small>
+                        </td>
+                        <td>
+                            <span class="badge ${v.status === 'APPROVED' ? 'bg-success-subtle text-success border border-success' : 'bg-warning-subtle text-warning border border-warning'}">
+                                ${v.status}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-success" onclick="toggleAdminVendorStatus(${v.id}, 'APPROVED')" ${v.status === 'APPROVED' ? 'disabled' : ''}>
+                                    <i class="fa-solid fa-check me-1"></i> Approve
+                                </button>
+                                <button class="btn btn-outline-danger" onclick="toggleAdminVendorStatus(${v.id}, 'SUSPENDED')" ${v.status === 'SUSPENDED' ? 'disabled' : ''}>
+                                    <i class="fa-solid fa-ban me-1"></i> Suspend
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join("");
+
+                // Also load customer records for master admin
+                fetchAdminCustomersDirectory();
+            } catch (err) {
+                console.error("fetchAdminVendorsDirectory error:", err);
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-danger">
+                            <div><i class="fa-solid fa-triangle-exclamation me-1"></i> Error loading vendor records (${err.message})</div>
+                            <button class="btn btn-sm btn-outline-primary mt-2 rounded-pill px-3" onclick="seedSampleVendors()">
+                                <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Seed Demo Vendors & Refresh
+                            </button>
+                        </td>
+                    </tr>`;
+                fetchAdminCustomersDirectory();
+            }
+        }
+
+        async function fetchAdminCustomersDirectory() {
+            const tbody = document.getElementById("adminCustomersTbody");
+            const statCust = document.getElementById("statTotalCustomers");
+            if (!tbody) return;
+
+            try {
+                // Known registered customers in the system
+                let customers = [
+                    {
+                        id: 3,
+                        fullName: "John Doe",
+                        username: "johndoe",
+                        email: "john.doe@example.com",
+                        role: "ROLE_CUSTOMER",
+                        status: "ACTIVE",
+                        address: "Flat 402, Green Meadows, Gachibowli, Hyderabad - 500032"
+                    },
+                    {
+                        id: 5,
+                        fullName: "Venkat Raman",
+                        username: "venkat",
+                        email: "venkat@example.com",
+                        role: "ROLE_CUSTOMER",
+                        status: "ACTIVE",
+                        address: "Plot 54, Jubilee Hills, Hyderabad - 500033"
+                    }
+                ];
+
+                if (statCust) statCust.innerText = customers.length;
+
+                tbody.innerHTML = customers.map(c => `
+                    <tr>
+                        <td><strong>#${c.id}</strong></td>
+                        <td>
+                            <div class="fw-bold text-dark"><i class="fa-solid fa-user me-2 text-primary"></i>${c.fullName}</div>
+                        </td>
+                        <td><code>${c.username}</code></td>
+                        <td>
+                            <div><i class="fa-solid fa-envelope me-1 text-muted"></i><a href="mailto:${c.email}" class="text-decoration-none">${c.email}</a></div>
+                        </td>
+                        <td><span class="badge bg-info text-dark">${c.role}</span></td>
+                        <td><span class="badge bg-success-subtle text-success border border-success">${c.status}</span></td>
+                        <td><small class="text-muted"><i class="fa-solid fa-location-dot me-1 text-danger"></i>${c.address}</small></td>
+                    </tr>
+                `).join("");
+            } catch (err) {
+                console.error("fetchAdminCustomersDirectory error:", err);
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No customer records found.</td></tr>`;
+            }
+        }
+
+        async function toggleAdminVendorStatus(vendorId, newStatus) {
+            try {
+                let res = await apiFetch(`/vendors/${vendorId}/status?status=${newStatus}`, {
+                    method: "PUT"
+                });
+                if (res.ok) {
+                    showNotification(`Vendor #${vendorId} updated to ${newStatus}!`);
+                    fetchAdminVendorsDirectory();
+                } else {
+                    showNotification("Failed to update status", false);
+                }
+            } catch (err) {
+                showNotification("Error: " + err.message, false);
+            }
+        }
+
+        async function seedSampleVendors() {
+            showNotification("Onboarding demo sellers (TechNova & Apex Audio)...");
+            const v1 = {
+                businessName: "TechNova Innovations",
+                businessRegistrationNumber: "36AAACT1234F1Z5",
+                contactEmail: "admin@technova.com",
+                contactPhone: "+91 98765 43210",
+                address: "Cyber Gateway, HITEC City, Hyderabad"
+            };
+            const v2 = {
+                businessName: "Apex Audio Labs",
+                businessRegistrationNumber: "29AAACA5678K1Z9",
+                contactEmail: "sales@apexaudio.com",
+                contactPhone: "+91 91234 56789",
+                address: "Electronic City, Phase 1, Bangalore"
+            };
+
+            try {
+                await apiFetch("/vendors/onboard", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "X-Tenant-Id": "TENANT_TECH", "X-User-Role": "ROLE_VENDOR" },
+                    body: JSON.stringify(v1)
+                }).catch(() => {});
+                await apiFetch("/vendors/onboard", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "X-Tenant-Id": "TENANT_APEX", "X-User-Role": "ROLE_VENDOR" },
+                    body: JSON.stringify(v2)
+                }).catch(() => {});
+                showNotification("Demo sellers onboarded into Vendor Service!");
+                fetchAdminVendorsDirectory();
+            } catch(e) {
+                showNotification("Seeding error: " + e.message, false);
+            }
+        }
+
+        async function handleAdminOnboardSubmit(e) {
+            e.preventDefault();
+            const bName = document.getElementById("admVName").value;
+            const bReg = document.getElementById("admVReg").value;
+            const email = document.getElementById("admVEmail").value;
+            const phone = document.getElementById("admVPhone").value;
+            const addr = document.getElementById("admVAddr").value;
+            const tId = document.getElementById("admVTenant").value || ("TENANT_" + bName.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10));
+
+            const payload = {
+                businessName: bName,
+                businessRegistrationNumber: bReg,
+                contactEmail: email,
+                contactPhone: phone,
+                address: addr
+            };
+
+            try {
+                const res = await apiFetch("/vendors/onboard", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-Tenant-Id": tId,
+                        "X-User-Role": "ROLE_VENDOR"
+                    },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    showNotification(`Vendor "${bName}" onboarded successfully!`);
+                    const modal = bootstrap.Modal.getInstance(document.getElementById("adminOnboardModal"));
+                    if (modal) modal.hide();
+                    fetchAdminVendorsDirectory();
+                } else {
+                    const data = await res.json().catch(() => ({}));
+                    showNotification(data.error || "Failed to onboard vendor", false);
+                }
+            } catch(err) {
+                showNotification("Onboarding failed: " + err.message, false);
+            }
+        }
+
+        function renderAdminTokens() {
+            document.getElementById("admTokUser").innerText = currentUser.username + " (" + currentUser.email + ")";
+            document.getElementById("admTokRaw").innerText = currentUser.token;
+        }
+
+        // Initialize App on Page Load
+        window.onload = function() {
+            updateCurrencyUI();
+            probeBackendRouting();
+            renderAppState();
+        };
+    </script>
+</body>
+</html>
