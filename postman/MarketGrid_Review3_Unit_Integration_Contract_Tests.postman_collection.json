@@ -1,0 +1,330 @@
+{
+  "info": {
+    "name": "MarketGrid Review 3 - Unit, Integration & Contract Testing Suite",
+    "description": "Complete test suite satisfying Review 3 Rubrics: Testing Implementation (Unit, Integration, Contract), CRUD with Load Balancing, and Robust JWT Authentication.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Unit & Validation Tests",
+      "item": [
+        {
+          "name": "Unit: Register Vendor & Verify Claims",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "var data = pm.response.json();",
+                  "pm.test('JWT Token Generated & Bearer Type', function () {",
+                  "    pm.expect(data.token).to.be.a('string');",
+                  "    pm.expect(data.tokenType).to.eql('Bearer');",
+                  "    pm.collectionVariables.set('jwt_token', data.token);",
+                  "    pm.collectionVariables.set('vendor_tenant', data.tenantId);",
+                  "});",
+                  "pm.test('Assigned Role is ROLE_VENDOR', function () {",
+                  "    pm.expect(data.role).to.eql('ROLE_VENDOR');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"test_vendor_{{$randomInt}}\",\n  \"email\": \"vendor_{{$randomInt}}@marketgrid.com\",\n  \"password\": \"Password123!\",\n  \"role\": \"ROLE_VENDOR\",\n  \"fullName\": \"Review3 Test Vendor\",\n  \"businessName\": \"Apex Solutions\",\n  \"tenantId\": \"TENANT_TEST\"\n}"
+            },
+            "url": { "raw": "http://localhost:8080/api/auth/register", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "auth", "register"] }
+          }
+        },
+        {
+          "name": "Unit: Min Username Boundary Rejection (<2 chars)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "var data = pm.response.json();",
+                  "pm.test('Error message specifies username length validation', function () {",
+                  "    pm.expect(data.error).to.include('Username must be between 2 and 50 characters');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"x\",\n  \"email\": \"x@marketgrid.com\",\n  \"password\": \"Password123!\",\n  \"role\": \"ROLE_CUSTOMER\"\n}"
+            },
+            "url": { "raw": "http://localhost:8080/api/auth/register", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "auth", "register"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - CRUD & Load Balancing Tests",
+      "item": [
+        {
+          "name": "CRUD [Create]: Add Product via Gateway",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "var data = pm.response.json();",
+                  "pm.collectionVariables.set('created_product_id', data.id);",
+                  "pm.test('Load balancing header present', function () {",
+                  "    pm.response.to.have.header('X-Service-Instance-Port');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+              { "key": "X-Tenant-Id", "value": "{{vendor_tenant}}" },
+              { "key": "X-User-Role", "value": "ROLE_VENDOR" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Test Laptop Pro\",\n  \"description\": \"Created during automated review testing\",\n  \"price\": 89999.00,\n  \"stockQuantity\": 30,\n  \"category\": \"Laptops\",\n  \"sku\": \"PM-TEST-{{$randomInt}}\"\n}"
+            },
+            "url": { "raw": "http://localhost:8080/api/products", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "products"] }
+          }
+        },
+        {
+          "name": "CRUD [Read]: Get Product by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var data = pm.response.json();",
+                  "pm.test('Product details match creation', function () {",
+                  "    pm.expect(data.name).to.eql('Postman Test Laptop Pro');",
+                  "    pm.expect(data.price).to.eql(89999.00);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "http://localhost:8080/api/products/{{created_product_id}}", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "products", "{{created_product_id}}"] }
+          }
+        },
+        {
+          "name": "CRUD [Update]: Update Price and Stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var data = pm.response.json();",
+                  "pm.test('Price updated successfully', function () {",
+                  "    pm.expect(data.price).to.eql(84999.00);",
+                  "    pm.expect(data.stockQuantity).to.eql(28);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+              { "key": "X-Tenant-Id", "value": "{{vendor_tenant}}" },
+              { "key": "X-User-Role", "value": "ROLE_VENDOR" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Test Laptop Pro (Discounted)\",\n  \"price\": 84999.00,\n  \"stockQuantity\": 28,\n  \"category\": \"Laptops\"\n}"
+            },
+            "url": { "raw": "http://localhost:8080/api/products/{{created_product_id}}", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "products", "{{created_product_id}}"] }
+          }
+        },
+        {
+          "name": "CRUD [Delete]: Remove Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" },
+              { "key": "X-Tenant-Id", "value": "{{vendor_tenant}}" }
+            ],
+            "url": { "raw": "http://localhost:8080/api/products/{{created_product_id}}", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "products", "{{created_product_id}}"] }
+          }
+        },
+        {
+          "name": "Load Balancing: Port 8083 or 8085 Verification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response contains X-Service-Instance-Port of 8083 or 8085', function () {",
+                  "    var port = pm.response.headers.get('X-Service-Instance-Port');",
+                  "    pm.expect(['8083', '8085']).to.include(port);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "http://localhost:8080/api/products", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "products"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Contract Tests",
+      "item": [
+        {
+          "name": "Contract: Auth Response Schema",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Contract: Status 200 and Content-Type application/json', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "var data = pm.response.json();",
+                  "pm.test('Contract: Required Auth fields exist with correct types', function () {",
+                  "    pm.expect(data).to.have.property('token').that.is.a('string');",
+                  "    pm.expect(data).to.have.property('tokenType').that.eql('Bearer');",
+                  "    pm.expect(data).to.have.property('userId').that.is.a('number');",
+                  "    pm.expect(data).to.have.property('username').that.is.a('string');",
+                  "    pm.expect(data).to.have.property('role').that.is.a('string');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"jagadeesh\"\n}"
+            },
+            "url": { "raw": "http://localhost:8080/api/auth/login", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Contract: Place Order & Feign Stock Reservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Contract: Status is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "var data = pm.response.json();",
+                  "pm.test('Contract: Order schema contains orderNumber and totalAmount', function () {",
+                  "    pm.expect(data).to.have.property('orderNumber');",
+                  "    pm.expect(data).to.have.property('totalAmount');",
+                  "    pm.expect(data.status).to.eql('PLACED');",
+                  "    pm.expect(data.items).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwt_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    { \"productId\": 1, \"quantity\": 1 }\n  ],\n  \"shippingAddress\": \"Flat 101, Cyber Heights, Hyderabad\"\n}"
+            },
+            "url": { "raw": "http://localhost:8080/api/orders", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "orders"] }
+          }
+        },
+        {
+          "name": "Contract: Zero-Trust Gateway Security Rejection (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Contract: Unauthenticated mutation rejected with 401 Unauthorized', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Unauthorized Hacker Product\",\n  \"price\": 1.00\n}"
+            },
+            "url": { "raw": "http://localhost:8080/api/products", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "products"] }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "jwt_token", "value": "" },
+    { "key": "vendor_tenant", "value": "" },
+    { "key": "created_product_id", "value": "" }
+  ]
+}
