@@ -55,14 +55,12 @@ public class OrderServiceUnitTest {
                 "Dell XPS 15",
                 new BigDecimal("185000.00"),
                 2,
-                "TENANT_DELL",
-                new BigDecimal("370000.00")
+                "TENANT_DELL"
         );
         ReservationResponse resResponse = new ReservationResponse(
                 true,
                 "Stock reserved successfully",
-                List.of(reservedItem),
-                new BigDecimal("370000.00")
+                List.of(reservedItem)
         );
 
         when(productClient.reserveStock(any())).thenReturn(resResponse);
@@ -71,14 +69,13 @@ public class OrderServiceUnitTest {
                 "ORD-TEST123456",
                 10L,
                 "jagadeesh",
-                new BigDecimal("370000.00"),
-                "Flat 402, Green Valley, Hyderabad"
+                "Flat 402, Green Valley, Hyderabad",
+                new BigDecimal("370000.00")
         );
         savedOrder.setId(501L);
         savedOrder.setStatus(OrderStatus.PLACED);
 
         when(orderRepository.save(any(Order.class))).thenReturn(savedOrder);
-        when(orderItemRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         OrderResponse response = orderService.placeOrder(request, 10L, "jagadeesh");
 
@@ -91,13 +88,13 @@ public class OrderServiceUnitTest {
     }
 
     @Test
-    @DisplayName("Unit: Placing order with empty items throws IllegalArgumentException")
-    void testPlaceOrderEmptyItemsThrowsException() {
+    @DisplayName("Unit: Placing order with null customerId throws IllegalArgumentException")
+    void testPlaceOrderNullCustomerIdThrowsException() {
         CreateOrderRequest request = new CreateOrderRequest();
-        request.setItems(List.of());
+        request.setItems(List.of(new CreateOrderItemRequest()));
         request.setShippingAddress("Some address");
 
-        assertThrows(IllegalArgumentException.class, () -> orderService.placeOrder(request, 1L, "user"));
+        assertThrows(IllegalArgumentException.class, () -> orderService.placeOrder(request, null, "user"));
         verify(productClient, never()).reserveStock(any());
     }
 }
